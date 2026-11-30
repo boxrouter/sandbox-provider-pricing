@@ -18,6 +18,7 @@ ENDED = datetime(2026, 1, 1, tzinfo=UTC)
 def test_every_provider_has_a_complete_policy() -> None:
     expected = {
         "agent37": (60, 604800, 1800),
+        "archil": (120, 604800, 3600),
         "beam": (15, 900, 300),
         "blaxel": (150, 604800, 3600),
         "boat": (15, 900, 300),
@@ -25,8 +26,10 @@ def test_every_provider_has_a_complete_policy() -> None:
         "daytona": (120, 259200, 3600),
         "e2b": (15, 604800, 3600),
         "freestyle": (5, 30, 10),
-        "modal": (600, 604800, 3600),
-        "sail": (600, 604800, 3600),
+        "luxor": (75, 900, 300),
+        "maritime": (120, 604800, 3600),
+        "modal": (120, 604800, 3600),
+        "sail": (120, 604800, 3600),
         "superserve": (5, 604800, 3600),
         "vercel": (120, 604800, 3600),
     }
@@ -197,7 +200,7 @@ def test_explicit_ended_at_overrides_billing_end_only_for_scheduling() -> None:
     ended = datetime(2026, 10, 11, 15, tzinfo=UTC)
     baseline = price(evidence)
     result = price(evidence, ended_at=ended)
-    assert result["revisit"]["after"] == "2026-10-11T15:10:00Z"
+    assert result["revisit"]["after"] == "2026-10-11T15:02:00Z"
     assert result["steps"]["usage"] == baseline["steps"]["usage"]
 
 
@@ -214,3 +217,19 @@ def test_without_terminal_anchor_billed_end_and_pause_do_not_schedule() -> None:
     result = price(evidence)
     assert result["final"] is False
     assert result["revisit"] is None
+
+
+def test_sail_first_read_leaves_retries_inside_the_declared_window() -> None:
+    # providers/sail/evidence/2026-11-25-time-to-priced.md: Sail's spend record was priced on
+    # the first read at after_s 600, but that read left no retry inside final_after_s 630 and
+    # the production cost chain failed on it; after_s is now 120 so the doubling unpriced reads
+    # land several times before the window ends.
+    policy = scheduled_revisit("sail")
+    assert policy is not None and policy.final_after_s is not None
+    at = ENDED + timedelta(seconds=policy.after_s)
+    reads = 0
+    while at < ENDED + timedelta(seconds=policy.final_after_s):
+        reads += 1
+        at += timedelta(seconds=max(15, (at - ENDED).total_seconds() / 2))
+    assert reads >= 4, (policy.after_s, policy.final_after_s, reads)
+    assert policy.after_s <= policy.final_after_s // 2

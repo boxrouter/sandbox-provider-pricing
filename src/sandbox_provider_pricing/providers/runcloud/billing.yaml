@@ -1,0 +1,87 @@
+# yaml-language-server: $schema=../../../../schemas/billing.schema.json
+name: run.cloud
+website: https://runcloud.invalid
+rules_version: 1
+status:
+  best_label: unknown
+  why_not_higher: Provider billing evidence has not been verified.
+  would_raise: Verify provider records against the published list rates.
+revisit: null
+reported_at_list_price:
+  value: null
+  unknown_how: Compare a provider-reported sandbox charge with its list rates.
+reported_under_account_rate:
+  value: null
+  unknown_how: Compare a reported sandbox charge on a discounted account with list
+    rates.
+summary: Billing rules have not been verified. Unknown facts remain unpriced.
+formula: Unknown until the provider's meters and billing boundaries are verified.
+rules:
+  billed_on:
+    answer: Unknown; not yet verified.
+    unknown_how: Read the provider's billing documentation and verify its records.
+  starts:
+    answer: Unknown; not yet verified.
+    unknown_how: Read the provider's billing documentation and verify its records.
+  ends:
+    answer: Unknown; not yet verified.
+    unknown_how: Read the provider's billing documentation and verify its records.
+  rounding:
+    answer: Unknown; not yet verified.
+    unknown_how: Read the provider's billing documentation and verify its records.
+  idle_and_paused:
+    answer: Unknown; not yet verified.
+    unknown_how: Read the provider's billing documentation and verify its records.
+  image_pull:
+    answer: Unknown; not yet verified.
+    unknown_how: Read the provider's billing documentation and verify its records.
+  extra_charges:
+    answer: Unknown; not yet verified.
+    unknown_how: Read the provider's billing documentation and verify its records.
+  left_out:
+    answer: Unknown; not yet verified.
+    unknown_how: Read the provider's billing documentation and verify its records.
+  per_sandbox_data:
+    answer: Unknown; not yet verified.
+    unknown_how: Read the provider's billing documentation and verify its records.
+checks: []
+open_questions: []
+prices: discovery
+shapes:
+  default:
+  - cpu: 0.25
+    memory_mib: 512
+    source: https://github.com/boxrouter/sandbox-provider-adapters/releases/download/v0.1.25/sps_provider_runcloud-0.1.0-py3-none-any.whl#discovery
+    checked: '2026-11-30'
+    quote: '{"cpu":0.25,"memory_mib":512}'
+    note: Stated by the provider's discovery document.
+  - cpu: 0.5
+    memory_mib: 1024
+    source: https://github.com/boxrouter/sandbox-provider-adapters/releases/download/v0.1.25/sps_provider_runcloud-0.1.0-py3-none-any.whl#discovery
+    checked: '2026-11-30'
+    quote: '{"cpu":0.5,"memory_mib":1024}'
+    note: Stated by the provider's discovery document.
+  - cpu: 1
+    memory_mib: 2048
+    source: https://github.com/boxrouter/sandbox-provider-adapters/releases/download/v0.1.25/sps_provider_runcloud-0.1.0-py3-none-any.whl#discovery
+    checked: '2026-11-30'
+    quote: '{"cpu":1,"memory_mib":2048}'
+    note: Stated by the provider's discovery document.
+  - cpu: 2
+    memory_mib: 4096
+    source: https://github.com/boxrouter/sandbox-provider-adapters/releases/download/v0.1.25/sps_provider_runcloud-0.1.0-py3-none-any.whl#discovery
+    checked: '2026-11-30'
+    quote: '{"cpu":2,"memory_mib":4096}'
+    note: Stated by the provider's discovery document.
+  - cpu: 4
+    memory_mib: 8192
+    source: https://github.com/boxrouter/sandbox-provider-adapters/releases/download/v0.1.25/sps_provider_runcloud-0.1.0-py3-none-any.whl#discovery
+    checked: '2026-11-30'
+    quote: '{"cpu":4,"memory_mib":8192}'
+    note: Stated by the provider's discovery document.
+  - cpu: 8
+    memory_mib: 16384
+    source: https://github.com/boxrouter/sandbox-provider-adapters/releases/download/v0.1.25/sps_provider_runcloud-0.1.0-py3-none-any.whl#discovery
+    checked: '2026-11-30'
+    quote: '{"cpu":8,"memory_mib":16384}'
+    note: Stated by the provider's discovery document.

@@ -1,0 +1,304 @@
+{
+ "run": "archil-evidence-20261126-010216",
+ "region": "aws-us-east-1",
+ "events": [
+  {
+   "at": "2026-11-26T01:02:17.975111+00:00",
+   "label": "created",
+   "sandbox_id": "01a2155f-e75a-7605-89f2-85e2875d0e89",
+   "seconds": 1.64
+  },
+  {
+   "at": "2026-11-26T01:02:18.033956+00:00",
+   "label": "record running",
+   "path": "/api/sandboxes/01a2155f-e75a-7605-89f2-85e2875d0e89",
+   "status": 200,
+   "body": {
+    "success": true,
+    "data": {
+     "sandbox_id": "01a2155f-e75a-7605-89f2-85e2875d0e89",
+     "name": "bxr-f92b9a507863fcc5578a27c70e9f2991",
+     "labels": {
+      "boxrouter-body": "143052093446509ddd8affbcb078bba4",
+      "boxrouter-create": "f92b9a507863fcc5578a27c70e9f2991",
+      "run": "archil-evidence-20261126-010216"
+     },
+     "status": "running",
+     "vcpu_count": 1,
+     "mem_size_mib": 2048,
+     "max_ttl_seconds": 900,
+     "idle_ttl_seconds": 1800,
+     "on_timeout": "delete",
+     "max_concurrent_execs": 32,
+     "enable_service_ingress": false,
+     "created_at": "2026-11-26T01:02:16.414479Z",
+     "running_at": "2026-11-26T01:02:17.006179Z",
+     "last_active_at": "2026-11-26T01:02:16.414479Z",
+     "base_image": "python:3.14-slim@sha256:cad9a2c871761c413caa6fdd6441c783451e740a48aaeba60ae62a8b53525ef6",
+     "image_digest": "sha256:1c5b55a88f93dff8bd2c0973b10c8909f6bd6b6be79fed29ad5f8f45d010863c",
+     "platform": "amd64"
+    }
+   }
+  },
+  {
+   "at": "2026-11-26T01:02:18.077073+00:00",
+   "label": "usage running first",
+   "path": "/api/sandboxes/01a2155f-e75a-7605-89f2-85e2875d0e89/usage",
+   "status": 200,
+   "body": {
+    "success": true,
+    "data": {
+     "sandbox_id": "01a2155f-e75a-7605-89f2-85e2875d0e89",
+     "as_of": "2026-11-26T01:02:18Z",
+     "vcpu_hours": 0.016667,
+     "memory_gib_hours": 0.033333,
+     "rates": {
+      "vcpu_hour": 0.055,
+      "memory_gib_hour": 0.02
+     },
+     "cost": 0.001583
+    }
+   }
+  },
+  {
+   "at": "2026-11-26T01:02:18.393480+00:00",
+   "label": "inside",
+   "exit_code": 0,
+   "stdout": "uid=0(root) gid=0(root) groups=0(root)\n1\nMemTotal:        2027780 kB\nFilesystem                  1B-blocks      Used     Available Use% Mounted on\n/dev/mapper/archil-root 1081101176832 136818688 1025972002816   1% /\n/dev/mapper/archil-root 1081101176832 136818688 1025972002816   1% /\n/dev/mapper/archil-root on / type ext4 (rw,relatime,noinit_itable,errors=remount-ro,stripe=16,data=ordered)\nno-sudo\n"
+  },
+  {
+   "at": "2026-11-26T01:03:33.519559+00:00",
+   "label": "usage running +75s",
+   "path": "/api/sandboxes/01a2155f-e75a-7605-89f2-85e2875d0e89/usage",
+   "status": 200,
+   "body": {
+    "success": true,
+    "data": {
+     "sandbox_id": "01a2155f-e75a-7605-89f2-85e2875d0e89",
+     "as_of": "2026-11-26T01:03:33Z",
+     "vcpu_hours": 0.033333,
+     "memory_gib_hours": 0.066667,
+     "rates": {
+      "vcpu_hour": 0.055,
+      "memory_gib_hour": 0.02
+     },
+     "cost": 0.003167
+    }
+   }
+  },
+  {
+   "at": "2026-11-26T01:04:38.625491+00:00",
+   "label": "usage running +140s",
+   "path": "/api/sandboxes/01a2155f-e75a-7605-89f2-85e2875d0e89/usage",
+   "status": 200,
+   "body": {
+    "success": true,
+    "data": {
+     "sandbox_id": "01a2155f-e75a-7605-89f2-85e2875d0e89",
+     "as_of": "2026-11-26T01:04:38Z",
+     "vcpu_hours": 0.05,
+     "memory_gib_hours": 0.1,
+     "rates": {
+      "vcpu_hour": 0.055,
+      "memory_gib_hour": 0.02
+     },
+     "cost": 0.00475
+    }
+   }
+  },
+  {
+   "at": "2026-11-26T01:04:40.212257+00:00",
+   "label": "paused"
+  },
+  {
+   "at": "2026-11-26T01:04:40.250812+00:00",
+   "label": "usage paused +0",
+   "path": "/api/sandboxes/01a2155f-e75a-7605-89f2-85e2875d0e89/usage",
+   "status": 200,
+   "body": {
+    "success": true,
+    "data": {
+     "sandbox_id": "01a2155f-e75a-7605-89f2-85e2875d0e89",
+     "as_of": "2026-11-26T01:04:40Z",
+     "vcpu_hours": 0.05,
+     "memory_gib_hours": 0.1,
+     "rates": {
+      "vcpu_hour": 0.055,
+      "memory_gib_hour": 0.02
+     },
+     "cost": 0.00475
+    }
+   }
+  },
+  {
+   "at": "2026-11-26T01:07:10.396399+00:00",
+   "label": "usage paused +150s",
+   "path": "/api/sandboxes/01a2155f-e75a-7605-89f2-85e2875d0e89/usage",
+   "status": 200,
+   "body": {
+    "success": true,
+    "data": {
+     "sandbox_id": "01a2155f-e75a-7605-89f2-85e2875d0e89",
+     "as_of": "2026-11-26T01:07:10Z",
+     "vcpu_hours": 0.05,
+     "memory_gib_hours": 0.1,
+     "rates": {
+      "vcpu_hour": 0.055,
+      "memory_gib_hour": 0.02
+     },
+     "cost": 0.00475
+    }
+   }
+  },
+  {
+   "at": "2026-11-26T01:07:10.416244+00:00",
+   "label": "record paused",
+   "path": "/api/sandboxes/01a2155f-e75a-7605-89f2-85e2875d0e89",
+   "status": 200,
+   "body": {
+    "success": true,
+    "data": {
+     "sandbox_id": "01a2155f-e75a-7605-89f2-85e2875d0e89",
+     "name": "bxr-f92b9a507863fcc5578a27c70e9f2991",
+     "labels": {
+      "boxrouter-body": "143052093446509ddd8affbcb078bba4",
+      "boxrouter-create": "f92b9a507863fcc5578a27c70e9f2991",
+      "run": "archil-evidence-20261126-010216"
+     },
+     "status": "paused",
+     "vcpu_count": 1,
+     "mem_size_mib": 2048,
+     "max_ttl_seconds": 900,
+     "idle_ttl_seconds": 1800,
+     "on_timeout": "delete",
+     "max_concurrent_execs": 32,
+     "enable_service_ingress": false,
+     "created_at": "2026-11-26T01:02:16.414479Z",
+     "running_at": "2026-11-26T01:02:17.006179Z",
+     "finished_at": "2026-11-26T01:04:39.687755Z",
+     "last_active_at": "2026-11-26T01:02:18.111092Z",
+     "exit_reason": "paused by user",
+     "base_image": "python:3.14-slim@sha256:cad9a2c871761c413caa6fdd6441c783451e740a48aaeba60ae62a8b53525ef6",
+     "image_digest": "sha256:1c5b55a88f93dff8bd2c0973b10c8909f6bd6b6be79fed29ad5f8f45d010863c",
+     "platform": "amd64",
+     "checkpoint": "sandbox-01a2155f-e75a-7605-89f2-85e2875d0e89-epoch-1"
+    }
+   }
+  },
+  {
+   "at": "2026-11-26T01:07:10.989476+00:00",
+   "label": "resumed"
+  },
+  {
+   "at": "2026-11-26T01:07:31.605453+00:00",
+   "label": "destroyed"
+  },
+  {
+   "at": "2026-11-26T01:07:31.625570+00:00",
+   "label": "usage deleted after sleep 0s",
+   "path": "/api/sandboxes/01a2155f-e75a-7605-89f2-85e2875d0e89/usage",
+   "status": 200,
+   "body": {
+    "success": true,
+    "data": {
+     "sandbox_id": "01a2155f-e75a-7605-89f2-85e2875d0e89",
+     "as_of": "2026-11-26T01:07:31Z",
+     "vcpu_hours": 0.066667,
+     "memory_gib_hours": 0.133333,
+     "rates": {
+      "vcpu_hour": 0.055,
+      "memory_gib_hour": 0.02
+     },
+     "cost": 0.006333
+    }
+   }
+  },
+  {
+   "at": "2026-11-26T01:08:01.699241+00:00",
+   "label": "usage deleted after sleep 30s",
+   "path": "/api/sandboxes/01a2155f-e75a-7605-89f2-85e2875d0e89/usage",
+   "status": 200,
+   "body": {
+    "success": true,
+    "data": {
+     "sandbox_id": "01a2155f-e75a-7605-89f2-85e2875d0e89",
+     "as_of": "2026-11-26T01:08:01Z",
+     "vcpu_hours": 0.066667,
+     "memory_gib_hours": 0.133333,
+     "rates": {
+      "vcpu_hour": 0.055,
+      "memory_gib_hour": 0.02
+     },
+     "cost": 0.006333
+    }
+   }
+  },
+  {
+   "at": "2026-11-26T01:09:01.863558+00:00",
+   "label": "usage deleted after sleep 60s",
+   "path": "/api/sandboxes/01a2155f-e75a-7605-89f2-85e2875d0e89/usage",
+   "status": 200,
+   "body": {
+    "success": true,
+    "data": {
+     "sandbox_id": "01a2155f-e75a-7605-89f2-85e2875d0e89",
+     "as_of": "2026-11-26T01:09:01Z",
+     "vcpu_hours": 0.066667,
+     "memory_gib_hours": 0.133333,
+     "rates": {
+      "vcpu_hour": 0.055,
+      "memory_gib_hour": 0.02
+     },
+     "cost": 0.006333
+    }
+   }
+  },
+  {
+   "at": "2026-11-26T01:10:32.010130+00:00",
+   "label": "usage deleted after sleep 90s",
+   "path": "/api/sandboxes/01a2155f-e75a-7605-89f2-85e2875d0e89/usage",
+   "status": 200,
+   "body": {
+    "success": true,
+    "data": {
+     "sandbox_id": "01a2155f-e75a-7605-89f2-85e2875d0e89",
+     "as_of": "2026-11-26T01:10:31Z",
+     "vcpu_hours": 0.066667,
+     "memory_gib_hours": 0.133333,
+     "rates": {
+      "vcpu_hour": 0.055,
+      "memory_gib_hour": 0.02
+     },
+     "cost": 0.006333
+    }
+   }
+  },
+  {
+   "at": "2026-11-26T01:10:32.029725+00:00",
+   "label": "record deleted",
+   "path": "/api/sandboxes/01a2155f-e75a-7605-89f2-85e2875d0e89",
+   "status": 404,
+   "body": {
+    "success": false,
+    "error": "Sandbox not found",
+    "code": "not_found"
+   }
+  },
+  {
+   "at": "2026-11-26T01:10:32.049473+00:00",
+   "label": "usage never existed",
+   "path": "/api/sandboxes/01a21539-0000-7000-8000-000000000000/usage",
+   "status": 404,
+   "body": {
+    "success": false,
+    "error": "Sandbox not found",
+    "code": "not_found"
+   }
+  },
+  {
+   "at": "2026-11-26T01:10:32.070222+00:00",
+   "label": "cleanup",
+   "left_before": 0
+  }
+ ]
+}

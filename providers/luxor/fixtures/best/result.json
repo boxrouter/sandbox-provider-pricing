@@ -1,0 +1,342 @@
+{
+  "provider": "luxor",
+  "label": "reported",
+  "total": {
+    "low": "0.00115",
+    "high": "0.00115"
+  },
+  "lines": [],
+  "held_back_by": [],
+  "currency": "USD",
+  "basis": "provider_reported",
+  "reported": {
+    "usd": "0.00115",
+    "source": "provider",
+    "how": "Luxor per-sandbox Core cost report: the sum of its lines."
+  },
+  "excluded": [
+    "Plan credits and fees: Starter is $0 with $100 of free credits once a payment method is added; Team is $200 per month billed yearly ($250 monthly) with $100 of credits each month. Credits are spent at the rates above, so they are not a price change.",
+    "Workspace storage: snapshots, volumes, runner caches and sticky disks draw from one pool priced at $0.20 per GiB per month from the first byte. The pool belongs to the workspace, not to a sandbox, so it is not a sandbox rate here.",
+    "Runners and Code Reviewer: other Luxor products with their own rates (x64 runners $0.002 per vCPU-minute, macOS runners $0.020, code reviews $1.00 each); not priced here.",
+    "Credits and discounts"
+  ],
+  "revisit": {
+    "after": "2026-11-25T09:08:52Z",
+    "until": "2026-11-25T09:22:37Z",
+    "interval_s": 300,
+    "next_read_at": "2026-11-25T09:13:56.451000Z"
+  },
+  "final": false,
+  "versions": {
+    "package": "0.17.31",
+    "rules": 1,
+    "prices": "luxor@2026-11-24"
+  },
+  "steps": {
+    "evidence": {
+      "sandbox_made": {
+        "value": true,
+        "source": "recorded",
+        "how": "the create succeeded"
+      },
+      "requested": {
+        "cpu": 2,
+        "memory_mib": 4096,
+        "region": null,
+        "options": {}
+      },
+      "calls": [
+        {
+          "name": "create",
+          "sent_at": {
+            "value": "2026-11-25T09:07:11.920Z",
+            "source": "recorded",
+            "how": "Luxor startedAt on the cost lines; the probe kept no create request times"
+          },
+          "returned_at": {
+            "value": "2026-11-25T09:07:11.141Z",
+            "source": "recorded",
+            "how": "the create call returned (waitReady)"
+          },
+          "outcome": "returned"
+        },
+        {
+          "name": "destroy",
+          "sent_at": {
+            "value": "2026-11-25T09:07:36.141Z",
+            "source": "recorded",
+            "how": "the TerminateSession request was sent"
+          },
+          "returned_at": {
+            "value": "2026-11-25T09:07:36.311Z",
+            "source": "recorded",
+            "how": "the TerminateSession request returned"
+          },
+          "outcome": "returned"
+        }
+      ],
+      "provider_times": [
+        {
+          "kind": "started",
+          "at": {
+            "value": "2026-11-25T09:07:11Z",
+            "source": "provider",
+            "how": "Luxor's GetSessionCost line startedAt (whole seconds)."
+          },
+          "field": "Luxor lines[].startedAt"
+        },
+        {
+          "kind": "ended",
+          "at": {
+            "value": "2026-11-25T09:07:37Z",
+            "source": "provider",
+            "how": "Luxor's GetSessionCost line endedAt (whole seconds)."
+          },
+          "field": "Luxor lines[].endedAt"
+        }
+      ],
+      "last_seen_alive": null,
+      "noticed_gone": null,
+      "measured": {},
+      "provider_records": [
+        {
+          "source": "core.cost",
+          "read_at": "2026-11-25T09:08:56.451Z",
+          "body": {
+            "status": "available",
+            "reason": null,
+            "final": true,
+            "readings": [
+              {
+                "amount": "0.00115",
+                "currency": "USD",
+                "meter": "machine",
+                "interval_start": "2026-11-25T09:07:11Z",
+                "interval_end": "2026-11-25T09:07:37Z",
+                "scope": "sandbox",
+                "source": "reported"
+              }
+            ],
+            "records": [
+              {
+                "source": "Luxor GetSessionCost",
+                "read_at": "2026-11-25T09:08:56.451Z",
+                "body": {
+                  "cost": {
+                    "sessionId": "luxor-session-redacted",
+                    "status": "SESSION_COST_STATUS_FINAL",
+                    "totalUsd": "0.00115",
+                    "lines": [
+                      {
+                        "item": "SESSION_COST_ITEM_CPU",
+                        "quantity": "50",
+                        "unit": "SESSION_COST_UNIT_VCPU_SECOND",
+                        "amountUsd": "0.0007",
+                        "startedAt": "2026-11-25T09:07:11.920405Z",
+                        "endedAt": "2026-11-25T09:07:37.412272Z"
+                      },
+                      {
+                        "item": "SESSION_COST_ITEM_MEMORY",
+                        "quantity": "100",
+                        "unit": "SESSION_COST_UNIT_GIB_SECOND",
+                        "amountUsd": "0.00045",
+                        "startedAt": "2026-11-25T09:07:11.920405Z",
+                        "endedAt": "2026-11-25T09:07:37.412272Z"
+                      }
+                    ],
+                    "asOf": "2026-11-25T09:08:12.143024Z",
+                    "billedRunningSeconds": "25"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        {
+          "source": "Luxor GetSessionCost",
+          "read_at": "2026-11-25T09:08:56.451Z",
+          "body": {
+            "cost": {
+              "sessionId": "luxor-session-redacted",
+              "status": "SESSION_COST_STATUS_FINAL",
+              "totalUsd": "0.00115",
+              "lines": [
+                {
+                  "item": "SESSION_COST_ITEM_CPU",
+                  "quantity": "50",
+                  "unit": "SESSION_COST_UNIT_VCPU_SECOND",
+                  "amountUsd": "0.0007",
+                  "startedAt": "2026-11-25T09:07:11.920405Z",
+                  "endedAt": "2026-11-25T09:07:37.412272Z"
+                },
+                {
+                  "item": "SESSION_COST_ITEM_MEMORY",
+                  "quantity": "100",
+                  "unit": "SESSION_COST_UNIT_GIB_SECOND",
+                  "amountUsd": "0.00045",
+                  "startedAt": "2026-11-25T09:07:11.920405Z",
+                  "endedAt": "2026-11-25T09:07:37.412272Z"
+                }
+              ],
+              "asOf": "2026-11-25T09:08:12.143024Z",
+              "billedRunningSeconds": "25"
+            }
+          }
+        }
+      ],
+      "provider": "luxor",
+      "sandbox_id": "luxor-session-redacted"
+    },
+    "times": {
+      "start": {
+        "value": "2026-11-25T09:07:11Z",
+        "source": "provider",
+        "how": "Provider cost report interval_start."
+      },
+      "end": {
+        "value": "2026-11-25T09:07:37Z",
+        "source": "provider",
+        "how": "Provider cost report interval_end."
+      }
+    },
+    "sandbox_start": {
+      "value": "2026-11-25T09:07:11Z",
+      "source": "provider",
+      "how": "The provider's own time: Luxor lines[].startedAt."
+    },
+    "sandbox_end": {
+      "value": "2026-11-25T09:07:37Z",
+      "source": "provider",
+      "how": "The provider's own time: Luxor lines[].endedAt."
+    },
+    "usage": {
+      "low": {
+        "provider": "luxor",
+        "started": {
+          "at": "2026-11-25T09:07:11Z",
+          "source": "provider",
+          "observed_at": "2026-11-25T09:08:56.451000Z",
+          "how": "The provider's own time: Luxor lines[].startedAt."
+        },
+        "region": {
+          "name": null,
+          "source": "unknown",
+          "observed_at": "2026-11-25T09:08:56.451000Z",
+          "how": "The requested region."
+        },
+        "size": {
+          "cpu": 2,
+          "memory_mib": 4096,
+          "source": "recorded",
+          "observed_at": "2026-11-25T09:08:56.451000Z",
+          "how": "The requested allocation."
+        },
+        "creations": {
+          "count": null,
+          "source": "unknown",
+          "observed_at": "2026-11-25T09:08:56.451000Z",
+          "how": "No provider creation count."
+        },
+        "intervals": [
+          {
+            "state": "running",
+            "seconds": null,
+            "source": "unknown",
+            "observed_at": "2026-11-25T09:08:56.451000Z",
+            "how": "No billed seconds for this sandbox: the provider reports its cost instead."
+          }
+        ]
+      },
+      "high": {
+        "provider": "luxor",
+        "started": {
+          "at": "2026-11-25T09:07:11Z",
+          "source": "provider",
+          "observed_at": "2026-11-25T09:08:56.451000Z",
+          "how": "The provider's own time: Luxor lines[].startedAt."
+        },
+        "region": {
+          "name": null,
+          "source": "unknown",
+          "observed_at": "2026-11-25T09:08:56.451000Z",
+          "how": "The requested region."
+        },
+        "size": {
+          "cpu": 2,
+          "memory_mib": 4096,
+          "source": "recorded",
+          "observed_at": "2026-11-25T09:08:56.451000Z",
+          "how": "The requested allocation."
+        },
+        "creations": {
+          "count": null,
+          "source": "unknown",
+          "observed_at": "2026-11-25T09:08:56.451000Z",
+          "how": "No provider creation count."
+        },
+        "intervals": [
+          {
+            "state": "running",
+            "seconds": null,
+            "source": "unknown",
+            "observed_at": "2026-11-25T09:08:56.451000Z",
+            "how": "No billed seconds for this sandbox: the provider reports its cost instead."
+          }
+        ]
+      }
+    },
+    "rated": {
+      "low": {
+        "label": "unknown",
+        "total": null,
+        "lines": [],
+        "held_back_by": [
+          {
+            "code": "unreported_quantity",
+            "resource": "time",
+            "text": "The provider did not report the billed time."
+          },
+          {
+            "code": "unreported_quantity",
+            "resource": "disk",
+            "text": "The provider did not report the disk size."
+          }
+        ],
+        "exclusions": [
+          "Plan credits and fees: Starter is $0 with $100 of free credits once a payment method is added; Team is $200 per month billed yearly ($250 monthly) with $100 of credits each month. Credits are spent at the rates above, so they are not a price change.",
+          "Workspace storage: snapshots, volumes, runner caches and sticky disks draw from one pool priced at $0.20 per GiB per month from the first byte. The pool belongs to the workspace, not to a sandbox, so it is not a sandbox rate here.",
+          "Runners and Code Reviewer: other Luxor products with their own rates (x64 runners $0.002 per vCPU-minute, macOS runners $0.020, code reviews $1.00 each); not priced here.",
+          "Credits and discounts"
+        ],
+        "price_version": "luxor@2026-11-24",
+        "as_of": "2026-11-25T09:08:56.451000Z"
+      },
+      "high": {
+        "label": "unknown",
+        "total": null,
+        "lines": [],
+        "held_back_by": [
+          {
+            "code": "unreported_quantity",
+            "resource": "time",
+            "text": "The provider did not report the billed time."
+          },
+          {
+            "code": "unreported_quantity",
+            "resource": "disk",
+            "text": "The provider did not report the disk size."
+          }
+        ],
+        "exclusions": [
+          "Plan credits and fees: Starter is $0 with $100 of free credits once a payment method is added; Team is $200 per month billed yearly ($250 monthly) with $100 of credits each month. Credits are spent at the rates above, so they are not a price change.",
+          "Workspace storage: snapshots, volumes, runner caches and sticky disks draw from one pool priced at $0.20 per GiB per month from the first byte. The pool belongs to the workspace, not to a sandbox, so it is not a sandbox rate here.",
+          "Runners and Code Reviewer: other Luxor products with their own rates (x64 runners $0.002 per vCPU-minute, macOS runners $0.020, code reviews $1.00 each); not priced here.",
+          "Credits and discounts"
+        ],
+        "price_version": "luxor@2026-11-24",
+        "as_of": "2026-11-25T09:08:56.451000Z"
+      }
+    }
+  },
+  "as_of": "2026-11-25T09:08:56.451000Z"
+}

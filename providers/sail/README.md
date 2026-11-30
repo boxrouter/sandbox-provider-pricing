@@ -2,7 +2,7 @@
 
 Sail costs are `reported`. The provider's own cost for the sandbox, matching list price.
 
-Sail's spend API reports each Sailbox's used vCPU seconds, memory GiB seconds and disk GiB seconds and the cost it works out from them at its published rates, as a per-Sailbox record and an account total. The figure is reported in batches of about a minute and settled 31.7 to 180.3 s after the end in measured sandboxes. Without a record the cost is unknown.
+Sail's spend API reports each Sailbox's used vCPU seconds, memory GiB seconds and disk GiB seconds and the cost it works out from them at its published rates, as a per-Sailbox record and an account total. The figure is reported in batches of about a minute and settled 31.7 to 180.3 s after the end in measured sandboxes. A Sailbox that ran and has no record is unknown; one that metered nothing has no record and costs zero.
 
 ## How the cost is worked out
 
@@ -10,7 +10,7 @@ Sail's own cost_usd_nanos for the Sailbox, from GET /sailboxes/spend, read after
 
 What holds it back: Nothing above the provider's own figure exists. A Sailbox's spend record settled within 180.3 s of its end in 16 measured sandboxes and equalled its own usage seconds times its published rates to rounding.
 
-What would improve it: Nothing. A Sailbox with no spend record is read again until the record is final, then left unknown; list prices are never used to make one.
+What would improve it: Nothing. A Sailbox that ran and has no spend record stays unknown after it is read again until the record is final; one that metered nothing (it never started, or ended within two seconds of its start) has no record and costs zero; list prices are never used to make a cost.
 
 ## Rates
 
@@ -28,7 +28,7 @@ From [`sail@2026-11-23`](../../src/sandbox_provider_pricing/providers/sail/price
 | Rule | Answer |
 | --- | --- |
 | Billed on | $0.015 per vCPU-hour of CPU time the Sailbox's virtual CPUs use, $0.008 per GiB-hour of physical RAM it holds (including its Linux filesystem cache, capped at its memory limit) and $0.0007 per GiB-hour of NVMe disk it uses, while it runs. A size is a ceiling, not a charge: used CPU, memory and disk are billed, not what is allocated. [^1][^2] |
-| Billing starts | Cold-starting time is not billed. Billed running seconds were within 1 s of the time between the create returning and the destroy, except for a first partial batch. [^1][^3] |
+| Billing starts | Cold-starting time is not billed. Billed running seconds were within 1 s of the time between the create returning and the destroy, except for a first partial batch. Sailbox creation costs $0.01 per creation (waived for Pro and Enterprise); no creation charge is counted, which assumes the Pro plan or above. [^1][^3] |
 | Billing ends | Billing stops when the Sailbox stops running. Sleeping, paused and checkpointing time is not billed. A terminate ends it at once. [^1] |
 | Rounding | Usage is sampled every second and not rounded up to whole minutes; the spend API reports usage seconds with nine decimals and costs in whole billionths of a dollar. [^1][^4] |
 | Idle and paused | An idle running Sailbox bills the CPU, memory and disk it uses. Sleeping and paused Sailboxes are not billed. [^1] |
@@ -52,6 +52,7 @@ From [`sail@2026-11-23`](../../src/sandbox_provider_pricing/providers/sail/price
 
 - 2026-11-23: [Settle lag of the per-Sailbox spend record](evidence/2026-11-23-settle-lag.md). 16 Sailboxes of 3 to 150 s lifetimes each had a spend record that stopped moving 31.7 to 180.3 s after the destroy returned. One organization, one region, the base image, 1 vCPU.
 - 2026-11-23: [Cost against the spend API and usage times rates](evidence/2026-11-23-cost-vs-spend.md). One 60 s Sailbox with a known workload read through the adapter ended with a cost equal to the spend API total and to its usage times the published rates to rounding. One organization, one Sailbox.
+- 2026-11-25: [Time to a priced cost for a working Sailbox through Cloud](evidence/2026-11-25-time-to-priced.md). Three Sailboxes that ran ~9 s of execs each were priced on the first provider read 604 to 617 s after destroy. The same day a production chain check failed at 630 s on one that ran 18.5 s of execs - a first read at the window edge left no retry inside it. One region.
 
 ## Price versions
 

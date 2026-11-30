@@ -25,11 +25,23 @@ from sandbox_provider_pricing import build_price_sheet, seed_versions
 from sandbox_provider_pricing import price_sheet as sheet_module
 from sandbox_provider_pricing.calculator import SECONDS_PER_HOUR
 from sandbox_provider_pricing.testing import use_providers
-from sandbox_provider_pricing.versions import latest_version, priced_provider_ids
+from sandbox_provider_pricing.versions import find_class, latest_version, priced_provider_ids
 
 ROOT = Path(__file__).parents[1]
 SCHEMA = json.loads((ROOT / "schemas" / "price-sheet.schema.json").read_text(encoding="utf-8"))
 EXPECTED_PROVIDERS = set(priced_provider_ids())
+
+
+def hand_priced(provider: str) -> bool:
+    """Whether a provider's prices and display facts are sourced by hand.
+
+    A registered provider priced from its discovery document (`prices: discovery`) gets generated
+    facts, so the per-provider expectations below list only hand-priced providers; the bundled
+    sheet's generic checks still cover every provider.
+    """
+    return load_billing(provider).get("prices") != "discovery"
+
+
 EXPECTED_SIZES = [(vcpu, memory_gib) for vcpu in (1, 2, 4, 8) for memory_gib in (2, 4, 8, 16)]
 LEGACY_BENCHMARK_SIZES = [(1, 2), (2, 4), (4, 8), (8, 16)]
 
@@ -82,6 +94,10 @@ def test_price_sheet_schema_and_provider_size_coverage() -> None:
             (item["size"]["vcpu"], item["size"]["memory_gib"]) for item in provider["configs"]
         ] == EXPECTED_SIZES
         assert provider["billing_rules"]["best_cost_label"] in {"reported", "calculated", "unknown"}
+        if "price_sheet" not in load_billing(provider["id"]):
+            # No sourced display facts yet: storage stays unknown (no row), as for any such folder.
+            assert provider["storage"] == [], provider["id"]
+            continue
         assert {item["kind"] for item in provider["storage"]} == {
             "image",
             "disk",
@@ -198,8 +214,15 @@ def test_modal_region_multiplier_is_part_of_displayed_prices() -> None:
 
 def test_price_sheet_uses_display_names_and_one_storage_unit() -> None:
     sheet = build_price_sheet()
-    assert {provider["id"]: provider["name"] for provider in sheet["providers"]} == {
+    for provider in sheet["providers"]:
+        assert provider["name"] == load_billing(provider["id"])["name"]
+    assert {
+        provider["id"]: provider["name"]
+        for provider in sheet["providers"]
+        if hand_priced(provider["id"])
+    } == {
         "agent37": "Agent37",
+        "archil": "Archil",
         "beam": "Beam",
         "blaxel": "Blaxel",
         "boat": "Boat",
@@ -207,6 +230,8 @@ def test_price_sheet_uses_display_names_and_one_storage_unit() -> None:
         "daytona": "Daytona",
         "e2b": "E2B",
         "freestyle": "Freestyle",
+        "luxor": "Luxor",
+        "maritime": "Maritime",
         "modal": "Modal",
         "sail": "Sail",
         "superserve": "Superserve",
@@ -245,9 +270,12 @@ def test_price_sheet_has_one_entry_per_provider_and_spec_class() -> None:
     entries = {
         (item["id"], item["class"]): item
         for item in build_price_sheet(exact_sizes=True)["providers"]
+        if hand_priced(item["id"])
     }
     assert set(entries) == {
         ("agent37", "default"),
+        ("agent37", "vm"),
+        ("archil", "default"),
         ("beam", "default"),
         ("blaxel", "default"),
         ("boat", "default"),
@@ -256,6 +284,9 @@ def test_price_sheet_has_one_entry_per_provider_and_spec_class() -> None:
         ("daytona", "vm"),
         ("e2b", "default"),
         ("freestyle", "default"),
+        ("freestyle", "small"),
+        ("luxor", "default"),
+        ("maritime", "default"),
         ("modal", "default"),
         ("modal", "vm"),
         ("sail", "default"),
@@ -371,6 +402,50 @@ def test_discovered_provider_without_price_sheet_facts_keeps_unknown_cells(
     assert provider["configs"][0]["paused_per_hour_usd"] is None
     assert provider["configs"][0]["idle_note"].startswith("No idle billing fact")
     assert provider["storage"] == []
+
+
+def test_a_price_class_with_its_own_rates_gets_its_own_row(
+    tmp_path: Path, monkeypatch: Any
+) -> None:
+    """A non-default price class with recorded shapes is priced with its own rates, not the
+    default's, and one with no recorded shapes (a spot variant) gets no row."""
+    folder = tmp_path / "acme"
+    folder.mkdir()
+    billing = copy.deepcopy(load_billing("agent37"))
+    billing["name"] = "Acme"
+    (folder / "billing.yaml").write_text(yaml.safe_dump(billing), encoding="utf-8")
+
+    version = copy.deepcopy(latest_version("agent37", seed_versions()))
+    version.update(provider="acme", version="acme@2026-10-20", supersedes=[])
+    default, vm = version["classes"]
+    vm.pop("derived_from")
+    vm["rates"]["cpu"]["usd"] = "3.00"
+    vm["rates"]["memory"]["usd"] = "2.00"
+    spot = copy.deepcopy(vm)
+    spot["name"] = "spot"
+    version["classes"].append(spot)
+    monkeypatch.setattr(sheet_module, "seed_versions", lambda: [version])
+
+    with use_providers(tmp_path):
+        document = build_price_sheet(price_configs=[(2, 4)])
+    Draft202012Validator(SCHEMA).validate(document)
+
+    rows = {item["class"]: item for item in document["providers"]}
+    assert set(rows) == {"default", "vm"}
+
+    def running(row: dict[str, Any]) -> float:
+        return float(row["configs"][0]["running_per_hour_usd"]["low"])
+
+    assert running(rows["default"]) == pytest.approx((2 * 0.80 + 4 * 0.70) / 730)
+    assert running(rows["vm"]) == pytest.approx((2 * 3.00 + 4 * 2.00) / 730)
+    assert rows["vm"]["unit_rates"] == {
+        "cpu_per_vcpu_hour": pytest.approx(3.00 / 730),
+        "memory_per_gib_hour": pytest.approx(2.00 / 730),
+    }
+    assert [(rate["resource"], rate["usd"]) for rate in rows["vm"]["compute_rates"]] == [
+        ("cpu", 3.0),
+        ("memory", 2.0),
+    ]
 
 
 @pytest.mark.parametrize(
@@ -552,9 +627,11 @@ def test_every_sheet_provider_carries_typed_billing_mode_and_compute_rate_units(
             [rate["resource"] for rate in provider["compute_rates"]],
         )
         for provider in sheet["providers"]
+        if hand_priced(provider["id"])
     }
     assert facts == {
         "agent37": ("allocated", False, ["cpu", "memory"]),
+        "archil": ("allocated", False, ["cpu", "memory"]),
         "beam": ("allocated", False, ["cpu", "memory"]),
         "blaxel": ("active", True, ["memory"]),
         "boat": ("allocated", False, ["machine"]),
@@ -562,6 +639,8 @@ def test_every_sheet_provider_carries_typed_billing_mode_and_compute_rate_units(
         "daytona": ("allocated", False, ["cpu", "memory"]),
         "e2b": ("allocated", False, ["cpu", "memory"]),
         "freestyle": ("allocated", False, ["cpu", "memory"]),
+        "luxor": ("allocated", False, ["cpu", "memory"]),
+        "maritime": ("allocated", False, ["cpu", "memory"]),
         "modal": ("larger_of_request_and_use", False, ["cpu", "memory"]),
         "sail": ("active", False, ["cpu", "memory"]),
         "superserve": ("allocated", False, ["cpu", "memory"]),
@@ -570,11 +649,11 @@ def test_every_sheet_provider_carries_typed_billing_mode_and_compute_rate_units(
     # Each compute rate carries its price version's meter and the rate's own unit and amount.
     for provider in sheet["providers"]:
         version = latest_version(provider["id"])
-        default = next(
-            (item for item in version["classes"] if item.get("default")), version["classes"][0]
-        )
+        price_class = find_class(version, provider["class"])
+        assert price_class is not None
         for rate in provider["compute_rates"]:
-            meter, owner = default["meter"][rate["resource"]], default["rates"][rate["resource"]]
+            meter = price_class["meter"][rate["resource"]]
+            owner = price_class["rates"][rate["resource"]]
             assert (rate["basis"], rate["billed_states"]) == (
                 meter["basis"],
                 meter["billed_states"],

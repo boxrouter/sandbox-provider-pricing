@@ -1,0 +1,6 @@
+Provider pages read for the shapes the provider sells. Retrieved: 2026-11-24.
+Each page's excerpts below are the figures as a page fetch returned them; the shapes
+in billing.yaml quote these lines.
+
+Source: https://docs.archil.com/compute/sandboxes/introduction
+Any image: 1 to 32 vCPU and 0.25 to 64 GiB of memory.

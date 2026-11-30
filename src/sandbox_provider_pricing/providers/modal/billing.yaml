@@ -1,30 +1,30 @@
 # yaml-language-server: $schema=../../../../schemas/billing.schema.json
 name: Modal
 website: https://modal.com
-rules_version: 4
+rules_version: 5
 
 status:
   best_label: reported
-  why_not_higher: Nothing. The figure counts only for an App proven to hold this one sandbox, with its report read at least 600 seconds after Modal's finished_at and its request window covering every billed hour.
-  would_raise: Nothing. A shared App, an uncovered missing hour, another workspace or environment, or a read too early leaves the cost unknown.
+  why_not_higher: Network egress is not in Modal's per-sandbox figure, so a reported sandbox cost covers compute (CPU, memory and GPU) only.
+  would_raise: A per-sandbox figure from Modal that includes network egress.
 revisit:
-  after_s: 600
+  after_s: 120
   until_s: 604800
   interval_s: 3600
-  # no final_after_s: our own watch of ended sandboxes stops at about 1,722 s, short of Modal's declared 4,500 s (cost-first-known, 2026-11-22)
-  rationale: Costs were known 607 to 716 s after the end in 6 of 6 sandboxes (2026-11-22; 59 to 315 s after Modal's own finished_at in 325 on 2026-10-23), so the first read waits 600 s. The hourly cadence and 7-day stop are chosen defaults.
+  final_after_s: 930  # the provider's declared cost_final_within_seconds (900) plus the spec's 30 s grace
+  rationale: A sandbox's statistics settled by 30 s after its end in every one watched (2026-11-28) and Modal says they can lag a few minutes, so the first read waits 120 s. final_after_s follows the slower figure, an image preparation's App rows. Hourly reads for 7 days cover a late figure.
   unverified_default: false
 reported_at_list_price:
   value: true
-  source: providers/modal/evidence/2026-10-23-per-app-bill.md#results (in 325 Apps, each row's CPU and memory parts at the published us rates give the same billed duration within 0.05 seconds, and each row total equals its parts within $0.00000001. The bill is 2.22 seconds short of created_at to finished_at; that gap is in the time, not the rates.)
+  source: providers/modal/evidence/2026-11-28-per-sandbox-statistics.md#results (on 300 one-sandbox Apps the CPU and memory figures of the sandbox's statistics each equal the App's bill within $0.00000002, and the App bill is at the published rates, providers/modal/evidence/2026-10-23-per-app-bill.md#results)
 reported_under_account_rate:
   value: null
-  unknown_how: Compare the workspace billing report on an account with a negotiated rate against list rates; the 2026-10-23 check was on a list-rate account
+  unknown_how: Compare a sandbox's statistics and the workspace billing report on an account with a negotiated rate against list rates; every check so far was on a list-rate account
 
 summary: >-
-  Modal bills per App and hour, not per sandbox. When the caller proves an App held only the target sandbox, the sandbox's cost is the sum of its hourly USD rows; a missing row is zero only when the recorded request window covers that hour. The report is read at least 600 seconds after Modal's finished_at. In 325 one-sandbox Apps the rows stayed readable after the App stopped, and their totals were a little below the list price of created_at to finished_at. How long rows are kept is not verified.
+  Modal states each sandbox's own compute cost (CPU, memory and GPU) in that sandbox's statistics. A sandbox's cost is that figure, read at least 120 seconds after Modal's finished_at. Network egress is not in it: Modal puts egress only on the bill of an App, which an account's sandboxes share. Across 6,224 sandboxes that each had an App of their own (November 2026), egress was 1.6% of the billed total, nothing for the median sandbox and up to 93% of one sandbox's bill. How long the statistics are kept is not verified.
 formula: >-
-  Modal's own bill for the App, when it held only this sandbox: the sum of hourly USD rows and covered empty hours, read at least 600 seconds after finished_at. An image preparation is priced the same way from its own stopped App. Otherwise unknown.
+  Modal's own statistics of the sandbox: the sum of its cost per resource, compute only (network egress is left out), read at least 120 seconds after finished_at. An image preparation is priced from the hourly rows of its own stopped App, read at least 600 seconds after it stopped. Otherwise unknown.
 
 rules:
   billed_on:
@@ -34,8 +34,8 @@ rules:
     answer: Measured on 2026-10-11, not complete. Billing starts at about when Modal sets the sandbox's creation time, 20 to 70 ms before the create call returns. It does not start when the call is sent.
     sources: [providers/modal/evidence/2026-10-11-hourly-bill-batch.md#verdict]
   ends:
-    answer: At Modal's finished_at, measured on 325 one-sandbox Apps; each App's bill stopped growing then, and its final rows appeared within 315 seconds. The exact edge and rounding are unsettled, as the median bill was 2.22 seconds below created_at to finished_at at list rates.
-    sources: [providers/modal/evidence/2026-10-23-per-app-bill.md#verdict]
+    answer: At Modal's finished_at. A sandbox's statistics stop growing within 30 seconds of it. On 325 one-sandbox Apps the median bill was 2.22 seconds below created_at to finished_at at list rates, and the exact edge and rounding are unsettled.
+    sources: [providers/modal/evidence/2026-11-28-per-sandbox-statistics.md#results, providers/modal/evidence/2026-10-23-per-app-bill.md#verdict]
   rounding:
     answer: Billed per second, and Modal's billing page lists no minimum time increment. How a partial second is rounded is not stated.
     sources: [https://modal.com/pricing, https://modal.com/docs/guide/billing]
@@ -49,13 +49,17 @@ rules:
     answer: Region multiplier on CPU, memory and GPU of 1.15 (broad region) or 1.75 (narrow region). Egress {rate.egress} above a workspace allowance, billed from 2026-10-01. Volumes {storage.volume}. GPUs per second by model. No snapshot or image storage price is stated.
     sources: [https://modal.com/docs/guide/region-selection, https://modal.com/docs/guide/network-egress-billing, https://modal.com/pricing, https://modal.com/docs/guide/sandbox-snapshots]
   left_out:
-    answer: Plan fees (Starter $0, Team $250 per month), monthly free credits, credit programs, discounts, taxes, and the egress allowance. The list-price figure also leaves out volumes, snapshot retention and egress.
+    answer: Plan fees (Starter $0, Team $250 per month), monthly free credits, credit programs, discounts, taxes, and the egress allowance. The list-price figure also leaves out volumes, snapshot retention and egress. A reported sandbox cost also leaves out its network egress.
     sources: [https://modal.com/pricing, src/sandbox_provider_pricing/providers/modal/prices/2026-10-20-061900Z.yaml]
   per_sandbox_data:
-    answer: Workspace.billing.report gives each App's hourly USD total and its cost per resource, with no sandbox ID. The recorded request window lets us identify covered hours with no returned row. Rows stayed readable after the App stopped, so stop each App to stay within the 200 deployed Apps a workspace allows. Retention past 2 h 5 min is untested.
-    sources: [https://modal.com/docs/guide/billing, providers/modal/evidence/2026-10-23-per-app-bill.md#verdict, providers/modal/evidence/2026-10-23-per-app-bill.md#limits]
+    answer: A sandbox's statistics give its cost per resource without network egress, and were readable 4 days after it ended; Modal calls it an estimate at current rates. The billing report gives each App's hourly cost, egress included, never split by sandbox.
+    sources: [providers/modal/evidence/2026-11-28-per-sandbox-statistics.md#results, https://modal.com/docs/guide/billing]
 
 checks:
+  - date: '2026-11-28'
+    title: Per-sandbox statistics against the App bill
+    file: evidence/2026-11-28-per-sandbox-statistics.md
+    result: "On 300 one-sandbox Apps the CPU and memory figures equal the bill within $0.00000002; network egress is on the bill only. 41 sandboxes of 0.25 to 60 s had their final figure 15 or 20 s after the end."
   - date: '2026-11-22'
     title: When a finished sandbox's cost is first known
     file: evidence/2026-11-22-cost-first-known.md
@@ -74,10 +78,10 @@ checks:
     result: 20 cached and 5 cold sandboxes. Image pulls were not billed and billing starts at about create returned. The end edge is unresolved, and the bill is 1.3% below (cached) and 1.5% above (cold) the shortest edge-based total.
 
 open_questions:
+  - question: How long are a sandbox's statistics kept, and can Modal revise them after they settle?
+    how: Re-read the statistics of ended sandboxes beyond 4 days and record any change or disappearance.
   - question: Are a stopped image-preparation App's lifecycle, layout and sandbox list populated and stable, so its rows can be priced?
     how: Build an image in its own App, stop it, then read AppGetLifecycle, AppGetLayout and the finished sandbox list; until then preparations stay unknown.
-  - question: Does actual CPU or memory use above its request add to a sandbox's bill?
-    how: Run workloads that exceed their requests, each in its own App, and compare billed rows with the requested-size rate.
   - question: Why is the reported amount below the created_at-to-finished_at list-rate price by 2.22 seconds at the median?
     how: Repeat isolated CPU-only and memory-heavy cases in a region without a multiplier and compare provider times with the hourly bill.
   - question: How long are App billing rows retained, and can Modal revise them after the observed window?

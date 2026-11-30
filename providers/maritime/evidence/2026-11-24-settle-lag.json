@@ -1,0 +1,584 @@
+{
+ "run": "bx-mcost-lag-1124t040441",
+ "date": "2026-11-24",
+ "cases": [
+  {
+   "case": 0,
+   "plan": {
+    "kind": "delete",
+    "life": 5,
+    "size": "small"
+   },
+   "sandbox": "sbx-47lw64327q4d6kkg",
+   "created_sent": "2026-11-24T04:04:41.096Z",
+   "created_returned": "2026-11-24T04:04:43.766Z",
+   "create_ms": 2.669,
+   "resources": {
+    "vcpu": 2,
+    "memoryMib": 4096,
+    "diskGib": 12
+   },
+   "deleted_returned": "2026-11-24T04:04:50.116Z",
+   "obj_endedAt": "2026-11-24T04:04:49.788551Z",
+   "costSoFar_at_delete": "0.000000",
+   "end_ref": "delete-returned",
+   "first_record_s": -1.0,
+   "usage_final_s": 12.1,
+   "costSoFar_final_s": 12.3,
+   "final_records": [
+    {
+     "startedAt": "2026-11-24T04:04:42.698337Z",
+     "endedAt": "2026-11-24T04:04:49.296575Z",
+     "costUsd": "0.000040",
+     "size": "small"
+    }
+   ],
+   "final_costSoFarUsd": "0.000040",
+   "arith": [
+    {
+     "duration_s": 6.598238,
+     "costUsd": "0.000040",
+     "rate_per_h": "0.022",
+     "expected": 4.0323e-05,
+     "diff": -3.23e-07
+    }
+   ],
+   "events": []
+  },
+  {
+   "case": 1,
+   "plan": {
+    "kind": "delete",
+    "life": 10,
+    "size": "small"
+   },
+   "sandbox": "sbx-5bgkv5apcidkcb5n",
+   "created_sent": "2026-11-24T04:04:41.697Z",
+   "created_returned": "2026-11-24T04:04:43.637Z",
+   "create_ms": 1.94,
+   "resources": {
+    "vcpu": 2,
+    "memoryMib": 4096,
+    "diskGib": 12
+   },
+   "deleted_returned": "2026-11-24T04:04:54.500Z",
+   "obj_endedAt": "2026-11-24T04:04:54.374215Z",
+   "costSoFar_at_delete": "0.000000",
+   "end_ref": "delete-returned",
+   "first_record_s": -5.3,
+   "usage_final_s": 16.0,
+   "costSoFar_final_s": 16.1,
+   "final_records": [
+    {
+     "startedAt": "2026-11-24T04:04:42.639193Z",
+     "endedAt": "2026-11-24T04:04:54.169231Z",
+     "costUsd": "0.000070",
+     "size": "small"
+    }
+   ],
+   "final_costSoFarUsd": "0.000070",
+   "arith": [
+    {
+     "duration_s": 11.530038,
+     "costUsd": "0.000070",
+     "rate_per_h": "0.022",
+     "expected": 7.0461e-05,
+     "diff": -4.61e-07
+    }
+   ],
+   "events": []
+  },
+  {
+   "case": 2,
+   "plan": {
+    "kind": "delete",
+    "life": 20,
+    "size": "small"
+   },
+   "sandbox": "sbx-eo7ysz2ewi3o6igt",
+   "created_sent": "2026-11-24T04:04:42.297Z",
+   "created_returned": "2026-11-24T04:04:43.846Z",
+   "create_ms": 1.548,
+   "resources": {
+    "vcpu": 2,
+    "memoryMib": 4096,
+    "diskGib": 12
+   },
+   "deleted_returned": "2026-11-24T04:05:05.098Z",
+   "obj_endedAt": "2026-11-24T04:05:04.933137Z",
+   "costSoFar_at_delete": "0.000000",
+   "end_ref": "delete-returned",
+   "first_record_s": -15.9,
+   "usage_final_s": 11.8,
+   "costSoFar_final_s": 12.2,
+   "final_records": [
+    {
+     "startedAt": "2026-11-24T04:04:43.509718Z",
+     "endedAt": "2026-11-24T04:05:04.783388Z",
+     "costUsd": "0.000130",
+     "size": "small"
+    }
+   ],
+   "final_costSoFarUsd": "0.000130",
+   "arith": [
+    {
+     "duration_s": 21.27367,
+     "costUsd": "0.000130",
+     "rate_per_h": "0.022",
+     "expected": 0.000130006,
+     "diff": -6e-09
+    }
+   ],
+   "events": []
+  },
+  {
+   "case": 3,
+   "plan": {
+    "kind": "delete",
+    "life": 30,
+    "size": "small"
+   },
+   "sandbox": "sbx-s4v25wt22xgu7gsw",
+   "created_sent": "2026-11-24T04:04:42.898Z",
+   "created_returned": "2026-11-24T04:04:44.791Z",
+   "create_ms": 1.893,
+   "resources": {
+    "vcpu": 2,
+    "memoryMib": 4096,
+    "diskGib": 12
+   },
+   "deleted_returned": "2026-11-24T04:05:15.659Z",
+   "obj_endedAt": "2026-11-24T04:05:15.531341Z",
+   "costSoFar_at_delete": "0.000000",
+   "end_ref": "delete-returned",
+   "first_record_s": -26.5,
+   "usage_final_s": 8.7,
+   "costSoFar_final_s": 9.0,
+   "final_records": [
+    {
+     "startedAt": "2026-11-24T04:04:44.314868Z",
+     "endedAt": "2026-11-24T04:05:15.325835Z",
+     "costUsd": "0.000190",
+     "size": "small"
+    }
+   ],
+   "final_costSoFarUsd": "0.000190",
+   "arith": [
+    {
+     "duration_s": 31.010967,
+     "costUsd": "0.000190",
+     "rate_per_h": "0.022",
+     "expected": 0.000189511,
+     "diff": 4.89e-07
+    }
+   ],
+   "events": []
+  },
+  {
+   "case": 4,
+   "plan": {
+    "kind": "delete",
+    "life": 45,
+    "size": "small"
+   },
+   "sandbox": "sbx-ebpls7go4gqf6upi",
+   "created_sent": "2026-11-24T04:04:43.498Z",
+   "created_returned": "2026-11-24T04:04:45.990Z",
+   "create_ms": 2.491,
+   "resources": {
+    "vcpu": 2,
+    "memoryMib": 4096,
+    "diskGib": 12
+   },
+   "deleted_returned": "2026-11-24T04:05:32.030Z",
+   "obj_endedAt": "2026-11-24T04:05:31.870396Z",
+   "costSoFar_at_delete": "0.000000",
+   "end_ref": "delete-returned",
+   "first_record_s": -42.9,
+   "usage_final_s": 11.9,
+   "costSoFar_final_s": 12.5,
+   "final_records": [
+    {
+     "startedAt": "2026-11-24T04:04:45.696369Z",
+     "endedAt": "2026-11-24T04:05:31.667596Z",
+     "costUsd": "0.000281",
+     "size": "small"
+    }
+   ],
+   "final_costSoFarUsd": "0.000281",
+   "arith": [
+    {
+     "duration_s": 45.971227,
+     "costUsd": "0.000281",
+     "rate_per_h": "0.022",
+     "expected": 0.000280935,
+     "diff": 6.5e-08
+    }
+   ],
+   "events": []
+  },
+  {
+   "case": 5,
+   "plan": {
+    "kind": "delete",
+    "life": 60,
+    "size": "small"
+   },
+   "sandbox": "sbx-n4527h5nndy4ba3d",
+   "created_sent": "2026-11-24T04:04:44.099Z",
+   "created_returned": "2026-11-24T04:04:45.608Z",
+   "create_ms": 1.509,
+   "resources": {
+    "vcpu": 2,
+    "memoryMib": 4096,
+    "diskGib": 12
+   },
+   "deleted_returned": "2026-11-24T04:05:46.352Z",
+   "obj_endedAt": "2026-11-24T04:05:46.190703Z",
+   "costSoFar_at_delete": "0.000000",
+   "end_ref": "delete-returned",
+   "first_record_s": -57.2,
+   "usage_final_s": 10.3,
+   "costSoFar_final_s": 10.8,
+   "final_records": [
+    {
+     "startedAt": "2026-11-24T04:04:45.160122Z",
+     "endedAt": "2026-11-24T04:05:46.051903Z",
+     "costUsd": "0.000372",
+     "size": "small"
+    }
+   ],
+   "final_costSoFarUsd": "0.000372",
+   "arith": [
+    {
+     "duration_s": 60.891781,
+     "costUsd": "0.000372",
+     "rate_per_h": "0.022",
+     "expected": 0.000372116,
+     "diff": -1.16e-07
+    }
+   ],
+   "events": []
+  },
+  {
+   "case": 6,
+   "plan": {
+    "kind": "delete",
+    "life": 90,
+    "size": "small"
+   },
+   "sandbox": "sbx-caqi34yrmlf3jups",
+   "created_sent": "2026-11-24T04:04:44.699Z",
+   "created_returned": "2026-11-24T04:04:45.642Z",
+   "create_ms": 0.943,
+   "resources": {
+    "vcpu": 2,
+    "memoryMib": 4096,
+    "diskGib": 12
+   },
+   "deleted_returned": "2026-11-24T04:06:16.720Z",
+   "obj_endedAt": "2026-11-24T04:06:16.374425Z",
+   "costSoFar_at_delete": "0.000000",
+   "end_ref": "delete-returned",
+   "first_record_s": -87.6,
+   "usage_final_s": 12.4,
+   "costSoFar_final_s": 6.5,
+   "final_records": [
+    {
+     "startedAt": "2026-11-24T04:04:45.407197Z",
+     "endedAt": "2026-11-24T04:06:16.136121Z",
+     "costUsd": "0.000554",
+     "size": "small"
+    }
+   ],
+   "final_costSoFarUsd": "0.000554",
+   "arith": [
+    {
+     "duration_s": 90.728924,
+     "costUsd": "0.000554",
+     "rate_per_h": "0.022",
+     "expected": 0.000554455,
+     "diff": -4.55e-07
+    }
+   ],
+   "events": []
+  },
+  {
+   "case": 7,
+   "plan": {
+    "kind": "delete",
+    "life": 120,
+    "size": "small"
+   },
+   "sandbox": "sbx-nbsrzs56xtgtfcag",
+   "created_sent": "2026-11-24T04:04:45.299Z",
+   "created_returned": "2026-11-24T04:04:46.379Z",
+   "create_ms": 1.079,
+   "resources": {
+    "vcpu": 2,
+    "memoryMib": 4096,
+    "diskGib": 12
+   },
+   "deleted_returned": "2026-11-24T04:06:47.205Z",
+   "obj_endedAt": "2026-11-24T04:06:47.068416Z",
+   "costSoFar_at_delete": "0.000000",
+   "end_ref": "delete-returned",
+   "first_record_s": -118.1,
+   "usage_final_s": 7.3,
+   "costSoFar_final_s": 8.1,
+   "final_records": [
+    {
+     "startedAt": "2026-11-24T04:04:45.994609Z",
+     "endedAt": "2026-11-24T04:06:46.907557Z",
+     "costUsd": "0.000739",
+     "size": "small"
+    }
+   ],
+   "final_costSoFarUsd": "0.000739",
+   "arith": [
+    {
+     "duration_s": 120.912948,
+     "costUsd": "0.000739",
+     "rate_per_h": "0.022",
+     "expected": 0.000738912,
+     "diff": 8.8e-08
+    }
+   ],
+   "events": []
+  },
+  {
+   "case": 8,
+   "plan": {
+    "kind": "delete",
+    "life": 30,
+    "vcpu": 1,
+    "memoryMib": 2048,
+    "diskGib": 5,
+    "label": "custom-1v2g"
+   },
+   "sandbox": "sbx-5mvwlyxuijpv27b3",
+   "created_sent": "2026-11-24T04:04:45.900Z",
+   "created_returned": "2026-11-24T04:04:57.132Z",
+   "create_ms": 11.232,
+   "resources": {
+    "vcpu": 1,
+    "memoryMib": 2048,
+    "diskGib": 5
+   },
+   "deleted_returned": "2026-11-24T04:05:28.219Z",
+   "obj_endedAt": "2026-11-24T04:05:27.959661Z",
+   "costSoFar_at_delete": "0.000000",
+   "end_ref": "delete-returned",
+   "first_record_s": -26.0,
+   "usage_final_s": 8.9,
+   "costSoFar_final_s": 10.6,
+   "final_records": [
+    {
+     "startedAt": "2026-11-24T04:04:56.851174Z",
+     "endedAt": "2026-11-24T04:05:27.770834Z",
+     "costUsd": "0.000094",
+     "size": "custom"
+    }
+   ],
+   "final_costSoFarUsd": "0.000094",
+   "arith": [
+    {
+     "duration_s": 30.91966,
+     "costUsd": "0.000094",
+     "rate_per_h": "0.011",
+     "expected": 9.4477e-05,
+     "diff": -4.77e-07
+    }
+   ],
+   "events": []
+  },
+  {
+   "case": 9,
+   "plan": {
+    "kind": "delete",
+    "life": 30,
+    "size": "medium",
+    "label": "medium"
+   },
+   "sandbox": "sbx-2df5qt44dy36bum3",
+   "created_sent": "2026-11-24T04:04:46.500Z",
+   "created_returned": "2026-11-24T04:04:47.834Z",
+   "create_ms": 1.333,
+   "resources": {
+    "vcpu": 4,
+    "memoryMib": 8192,
+    "diskGib": 50
+   },
+   "deleted_returned": "2026-11-24T04:05:19.703Z",
+   "obj_endedAt": "2026-11-24T04:05:19.554647Z",
+   "costSoFar_at_delete": "0.000000",
+   "end_ref": "delete-returned",
+   "first_record_s": -30.6,
+   "usage_final_s": 11.0,
+   "costSoFar_final_s": 5.5,
+   "final_records": [
+    {
+     "startedAt": "2026-11-24T04:04:47.587458Z",
+     "endedAt": "2026-11-24T04:05:19.358694Z",
+     "costUsd": "0.000388",
+     "size": "medium"
+    }
+   ],
+   "final_costSoFarUsd": "0.000388",
+   "arith": [
+    {
+     "duration_s": 31.771236,
+     "costUsd": "0.000388",
+     "rate_per_h": "0.044",
+     "expected": 0.000388315,
+     "diff": -3.15e-07
+    }
+   ],
+   "events": []
+  },
+  {
+   "case": 10,
+   "plan": {
+    "kind": "pause",
+    "size": "small",
+    "run1": 25,
+    "paused": 20,
+    "run2": 20
+   },
+   "sandbox": "sbx-3nyq3mytfwh2tgk4",
+   "created_sent": "2026-11-24T04:04:47.101Z",
+   "created_returned": "2026-11-24T04:04:48.308Z",
+   "create_ms": 1.207,
+   "resources": {
+    "vcpu": 2,
+    "memoryMib": 4096,
+    "diskGib": 12
+   },
+   "deleted_returned": "2026-11-24T04:06:08.014Z",
+   "obj_endedAt": "2026-11-24T04:06:07.871272Z",
+   "costSoFar_at_delete": "0.000157",
+   "end_ref": "delete-returned",
+   "first_record_s": -78.9,
+   "usage_final_s": -43.7,
+   "costSoFar_final_s": 2.7,
+   "final_records": [
+    {
+     "startedAt": "2026-11-24T04:04:48.029049Z",
+     "endedAt": "2026-11-24T04:05:13.700027Z",
+     "costUsd": "0.000157",
+     "size": "small"
+    }
+   ],
+   "final_costSoFarUsd": "0.000157",
+   "arith": [
+    {
+     "duration_s": 25.670978,
+     "costUsd": "0.000157",
+     "rate_per_h": "0.022",
+     "expected": 0.000156878,
+     "diff": 1.22e-07
+    }
+   ],
+   "events": [
+    {
+     "kind": "paused",
+     "t": "2026-11-24T04:05:26.916Z",
+     "status": 200
+    },
+    {
+     "kind": "exec",
+     "t": "2026-11-24T04:05:47.239Z",
+     "status": -1,
+     "out": "<HTTPError 401: 'Unauthorized'>"
+    }
+   ]
+  },
+  {
+   "case": 11,
+   "plan": {
+    "kind": "timelimit",
+    "size": "small",
+    "timeLimitSeconds": 60
+   },
+   "sandbox": "sbx-uaw3qwew33aobzfu",
+   "created_sent": "2026-11-24T04:04:47.701Z",
+   "created_returned": "2026-11-24T04:04:48.987Z",
+   "create_ms": 1.286,
+   "resources": {
+    "vcpu": 2,
+    "memoryMib": 4096,
+    "diskGib": 12
+   },
+   "deleted_returned": null,
+   "obj_endedAt": null,
+   "costSoFar_at_delete": null,
+   "end_ref": "usage-record-endedAt",
+   "first_record_s": -53.5,
+   "usage_final_s": 7.9,
+   "costSoFar_final_s": 8.8,
+   "final_records": [
+    {
+     "startedAt": "2026-11-24T04:04:48.405921Z",
+     "endedAt": "2026-11-24T04:05:48.782396Z",
+     "costUsd": "0.000369",
+     "size": "small"
+    }
+   ],
+   "final_costSoFarUsd": "0.000369",
+   "arith": [
+    {
+     "duration_s": 60.376475,
+     "costUsd": "0.000369",
+     "rate_per_h": "0.022",
+     "expected": 0.000368967,
+     "diff": 3.3e-08
+    }
+   ],
+   "events": []
+  },
+  {
+   "case": 12,
+   "plan": {
+    "kind": "idlekill",
+    "size": "small",
+    "idleTimeoutSeconds": 60,
+    "onIdle": "kill"
+   },
+   "sandbox": "sbx-y4i3rroays2eahac",
+   "created_sent": "2026-11-24T04:04:48.302Z",
+   "created_returned": "2026-11-24T04:04:49.642Z",
+   "create_ms": 1.341,
+   "resources": {
+    "vcpu": 2,
+    "memoryMib": 4096,
+    "diskGib": 12
+   },
+   "deleted_returned": null,
+   "obj_endedAt": null,
+   "costSoFar_at_delete": null,
+   "end_ref": "usage-record-endedAt",
+   "first_record_s": -54.7,
+   "usage_final_s": 6.7,
+   "costSoFar_final_s": 7.7,
+   "final_records": [
+    {
+     "startedAt": "2026-11-24T04:04:49.383744Z",
+     "endedAt": "2026-11-24T04:05:50.016648Z",
+     "costUsd": "0.000371",
+     "size": "small"
+    }
+   ],
+   "final_costSoFarUsd": "0.000371",
+   "arith": [
+    {
+     "duration_s": 60.632904,
+     "costUsd": "0.000371",
+     "rate_per_h": "0.022",
+     "expected": 0.000370534,
+     "diff": 4.66e-07
+    }
+   ],
+   "events": []
+  }
+ ]
+}

@@ -12,6 +12,7 @@ from __future__ import annotations
 import copy
 import json
 from collections.abc import Callable
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, cast
 
@@ -274,3 +275,77 @@ def test_a_cost_captured_before_the_end_still_waits_while_the_adapter_says_accru
     evidence["provider_reports"]["read_at"] = evidence["calls"][-1]["sent_at"]["value"]
     evidence["provider_reports"]["cost"]["final"] = False
     assert price(evidence)["label"] == "unknown"
+
+
+def test_sail_an_accruing_report_covering_the_sandbox_counts_its_figure() -> None:
+    """Sail's spend record for an ended Sailbox shows its complete interval while the amount
+    may still settle for the declared 600 s (evidence/2026-11-25-time-to-priced.md), so an
+    accruing report that covers the sandbox's life counts the provider's own figure early."""
+    evidence = _with_lines(
+        _fixture("sail"),
+        [
+            _line(
+                "reported",
+                "machine",
+                "2026-11-23T09:00:08Z",
+                "2026-11-23T09:01:08Z",
+                amount="0.000024042",
+            )
+        ],
+        "2026-11-23T09:03:10Z",
+    )
+    evidence["provider_reports"]["cost"]["final"] = False
+    result = price(evidence)
+    assert (result["label"], result["basis"]) == ("reported", "provider_reported")
+    assert result["total"] == {"low": "0.000024042", "high": "0.000024042"}
+    # The accruing figure counts, but it is not final until the declared window passes.
+    assert result["final"] is False
+
+
+def test_sail_an_accruing_report_that_leaves_life_out_still_waits() -> None:
+    """An accruing report whose lines leave part of the sandbox's life out keeps waiting."""
+    evidence = _with_lines(
+        _fixture("sail"),
+        [
+            _line(
+                "reported",
+                "machine",
+                "2026-11-23T09:00:08Z",
+                None,
+                amount="0.000024042",
+            )
+        ],
+        "2026-11-23T09:03:10Z",
+    )
+    evidence["provider_reports"]["cost"]["final"] = False
+    assert price(evidence)["label"] == "unknown"
+
+
+def test_archil_external_end_uses_cloud_end_only_for_report_finality() -> None:
+    """An external deletion can erase provider lifecycle before the final cost is read."""
+    evidence = _fixture("archil")
+    evidence["provider_times"] = []
+    evidence["calls"] = [item for item in evidence["calls"] if item.get("name") != "destroy"]
+    evidence["noticed_gone"] = None
+    evidence.pop("deadline", None)
+    line = _line("reported", "machine", None, None, amount="0.0475")
+    ended = datetime(2026, 11, 27, 11, 16, 16, tzinfo=UTC)
+
+    def report_at(at: str, *, final: bool = True) -> dict[str, Any]:
+        record = _with_lines(evidence, [line], at)
+        record["provider_reports"]["cost"]["final"] = final
+        return record
+
+    after = report_at("2026-11-27T11:18:17Z")
+    assert price(after, as_of="2026-11-27T11:18:17Z")["label"] == "unknown"
+    result = price(after, as_of="2026-11-27T11:18:17Z", ended_at=ended)
+    assert result["label"] == "reported"
+    assert result["total"] == {"low": "0.0475", "high": "0.0475"}
+    assert result["steps"]["times"]["end"]["source"] == "unknown"
+
+    early = report_at("2026-11-27T11:17:16Z")
+    assert price(early, as_of="2026-11-27T11:17:16Z", ended_at=ended)["label"] == "unknown"
+    before = report_at("2026-11-27T11:15:16Z")
+    assert price(before, as_of="2026-11-27T11:18:17Z", ended_at=ended)["label"] == "unknown"
+    open_report = report_at("2026-11-27T11:18:17Z", final=False)
+    assert price(open_report, as_of="2026-11-27T11:18:17Z", ended_at=ended)["label"] == "unknown"

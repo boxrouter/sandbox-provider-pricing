@@ -1,0 +1,101 @@
+# yaml-language-server: $schema=../../../../schemas/billing.schema.json
+name: Maritime
+website: https://maritime.sh
+rules_version: 1
+status:
+  best_label: reported
+  why_not_higher: Nothing above the provider's own figure exists. A sandbox's usage record settled within 16.1 s of its end in 13 measured sandboxes and equalled its interval times the published rates to rounding.
+  would_raise: Nothing. A sandbox with no usage record is read again until the record is final, then left unknown; list prices are never used to make one.
+revisit:
+  after_s: 120
+  until_s: 604800
+  interval_s: 3600
+  final_after_s: 150  # the provider's declared cost_final_within_seconds (120) plus the spec's 30 s grace
+  rationale: Maritime writes the usage row as the sandbox runs and finished it 6.7 to 16.1 s after the end in measured sandboxes. The declared 120 s is 7.5 times the longest, so the first read waits for it. No later correction window is stated; 7 days is a chosen default.
+  unverified_default: false
+reported_at_list_price:
+  value: true
+  source: providers/maritime/evidence/2026-11-24-usage-records.md#verdict (every record's costUsd equalled its interval times the published $0.0055 per vCPU-hour and $0.00275 per GB-hour of memory to rounding)
+reported_under_account_rate:
+  value: null
+  unknown_how: Compare a negotiated-rate organization's usage records with their intervals times the list rates; the 2026-11-24 measurements were on one list-rate account. Maritime publishes one rate for every plan, but discounted Enterprise terms are not ruled out.
+summary: >-
+  Maritime's usage API reports each running interval of each sandbox with its startedAt, endedAt and the costUsd it works out at its published rates; the sandbox object's costSoFarUsd is the same total. The record is written while the sandbox runs and settled 6.7 to 16.1 s after the end in measured sandboxes. A paused sandbox's disk is billed at account level only and never appears in the per-sandbox record. Without a record the cost is unknown.
+formula: >-
+  Maritime's own costUsd for the sandbox, the sum of its running-interval records from GET /v1/usage, read after they are final; the sandbox object's costSoFarUsd is the same figure. Check: each record's endedAt minus startedAt times the published per-second rate for the allocated vCPU and memory.
+rules:
+  billed_on:
+    answer: >-
+      {rate.cpu} of the allocated vCPUs plus {rate.memory} of the allocated memory, each second the machine is awake; disk is included while awake. The allocated disk bills {rate.disk} while paused. A size is what is billed: the record's interval times the allocated rate, whatever the workload did.
+    sources: [https://maritime.sh/docs/billing.md, providers/maritime/evidence/2026-11-24-usage-records.md#results]
+  starts:
+    answer: >-
+      A usage interval starts near the machine's own start: the record's startedAt fell 0.2 to 1.1 s before the create call returned in measured sandboxes, inside the create call's own span.
+    sources: [providers/maritime/evidence/2026-11-24-settle-lag.md#results]
+  ends:
+    answer: >-
+      The interval's endedAt is when the machine stops being awake: a delete, a pause, the time limit or an idle kill. Each ended the record's interval within about a second of the end in measured sandboxes, and the time-limit kill ended it at 60.4 s on a 60 s limit.
+    sources: [https://maritime.sh/docs/billing.md, providers/maritime/evidence/2026-11-24-settle-lag.md#results]
+  rounding:
+    answer: >-
+      Per second with no minimum. The record carries startedAt and endedAt with six decimals of a second and costUsd with six decimals of a dollar; the published month is 730 hours.
+    sources: [https://maritime.sh/docs/billing.md, providers/maritime/evidence/2026-11-24-usage-records.md#results]
+  idle_and_paused:
+    answer: >-
+      An idle machine bills the running rate until its idleTimeoutSeconds acts: onIdle kill ends it, onIdle pause stops the vCPU and memory charge and starts the allocated-disk charge at {rate.disk}. The paused disk charge accrues in the account's storage bucket; the per-sandbox usage record shows no paused interval and no disk line.
+    sources: [https://maritime.sh/docs/billing.md, providers/maritime/evidence/2026-11-24-usage-records.md#results]
+  image_pull:
+    answer: Not stated; the billing page does not break out image load time.
+    unknown_how: Compare billed seconds for a sandbox created on a cold template with one on a cached template at known awake times.
+  extra_charges:
+    answer: >-
+      The paused-disk charge is {rate.disk} of the allocated disk while paused, billed at account level. Residential IPs are a $10-a-month add-on never enabled by BoxRouter. A warm pool bills as its spare machines' time. No egress or snapshot storage charge is published for virtual machines.
+    sources: [https://maritime.sh/docs/billing.md]
+  left_out:
+    answer: >-
+      The paused-disk charge (the per-sandbox record carries no paused interval; it is priced in the price version as billed while paused but is excluded from the reported per-sandbox figure), snapshot storage (unpublished), plan fees converted to usage credit at the same rates, AI credits prepaid separately, and taxes.
+    sources: [https://maritime.sh/docs/billing.md, providers/maritime/evidence/2026-11-24-usage-records.md#results]
+  per_sandbox_data:
+    answer: >-
+      GET /v1/usage with from, to and a sandbox filter returns one row per running interval, paginated by cursor; the window selects whole overlapping intervals and costUsd is never clipped. GET /v1/sandboxes/{id} still answers after a delete with state ended; its costSoFarUsd equals the records' sum but reads 0.000000 in the delete's own second.
+    sources: [providers/maritime/evidence/2026-11-24-usage-records.md#results, providers/maritime/evidence/2026-11-24-settle-lag.md#results]
+checks:
+  - date: '2026-11-24'
+    title: Settle lag of the per-sandbox usage record
+    file: evidence/2026-11-24-settle-lag.md
+    result: 13 sandboxes of 5 to 120 s running lifetimes — small, medium, a custom 1 vCPU / 2 GiB, API deletes, a pause, a time-limit kill and an idle kill — each had a usage record that stopped moving 6.7 to 16.1 s after the end. One account, one region, the default image.
+  - date: '2026-11-24'
+    title: Usage record against duration times rate, and the account surfaces
+    file: evidence/2026-11-24-usage-records.md
+    result: Every record's costUsd equalled its interval times the published rates to rounding; costSoFarUsd equalled the records' sum; the window selects whole overlapping intervals; the paused-disk charge accrues only in the account's storage bucket. One account, 13 sandboxes.
+  - date: '2026-11-24'
+    title: Live proof through the SPS adapter and a pause-and-resume
+    file: evidence/2026-11-24-cost-vs-usage.md
+    result: The adapter's cost() and account_cost equalled the provider's own figures for a 62 s run and a pause-and-resume run; the resume produced a second interval record that landed after the delete. One account, two sandboxes.
+open_questions:
+  - question: Can a settled usage record change afterwards?
+    how: Re-read measured sandboxes' records daily for a week and compare the figures.
+  - question: Is the account-month storage bucket's seconds figure the paused-disk meter, and does its charge equal paused disk-GB-months at $0.08?
+    how: Pause one sandbox of known disk for a known hour on an otherwise quiet account and read GET /api/billing/metered-usage before and after.
+  - question: Is billed awake time different when a sandbox is created on a cold template versus a cached one?
+    how: Compare the usage interval against the create call's span for a template the account has not run before.
+shapes:
+  default:
+  - cpu: [1, 16]
+    memory_mib: [1024, 65536]
+    source: https://maritime.sh/docs/billing.md
+    checked: '2026-11-24'
+    quote: "Virtual machines and swarm virtual machines take any size from 1 to 16 vCPU, 1 to 64 GB of memory and 5 to 500 GB of disk; disk is included."
+    note: "GB reads as GiB: the preset 4 GB is the API's memoryMib 4096. Presets small 2/4/12, medium 4/8/50, large 8/16/125, xlarge 16/32/250 (vCPU / GB / GB disk) at $0.022 to $0.176 per hour. The free trial caps a machine at 4 vCPU."
+price_sheet:
+  active_time_priced: {value: false, source_url: https://maritime.sh/docs/billing.md}
+  benchmark_region: {value: null, source_url: https://maritime.sh/docs/billing.md}
+  states:
+    idle: {rule: running, note: 'An idle machine bills the running rate until its idleTimeoutSeconds acts.', source_url: https://maritime.sh/docs/billing.md}
+    paused: {rule: disk, note: 'Only the allocated disk is billed while paused, per GB-month; pausing needs onIdle set to pause, otherwise an idle machine ends.', source_url: https://maritime.sh/docs/billing.md}
+  class_overrides: {}
+  storage:
+    - {kind: disk, status: priced, source_url: https://maritime.sh/docs/billing.md, price_version_rate: {resource: disk, per: gb-month, multiply_by_month_hours: false}}
+    - {kind: snapshot, status: unpublished, source_url: https://maritime.sh/docs/billing.md}
+    - {kind: image, status: unpublished, source_url: https://maritime.sh/docs/billing.md}
+    - {kind: volume, status: unpublished, source_url: https://maritime.sh/docs/billing.md}

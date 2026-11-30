@@ -1,0 +1,81 @@
+# yaml-language-server: $schema=../../../../schemas/billing.schema.json
+name: Luxor
+website: https://luxor.ai
+rules_version: 1
+status:
+  best_label: reported
+  why_not_higher: Nothing above the provider's own figure exists. Each line amount equals its quantity times the published list rate, and the total equals the sum of the lines.
+  would_raise: Nothing. The cost comes from Luxor's per-session cost record; list prices are never used to make one.
+revisit:
+  after_s: 75
+  until_s: 900
+  interval_s: 300
+  final_after_s: 150
+  rationale: The cost turned FINAL 10.6 to 63.0 s after the session ended in 12 measured sessions, so the first read waits 75 s. A final report read at or after the declared 120 s plus 30 s grace ends the reads; a final cost never changed afterwards.
+  unverified_default: false
+reported_at_list_price:
+  value: true
+  source: providers/luxor/evidence/2026-11-25-session-cost-api.md#amounts-against-list-prices (CPU 206 vcpu-s x $0.000014 and memory 412 GiB-s x $0.0000045 gave the answered 0.002884 and 0.001854)
+reported_under_account_rate:
+  value: null
+  unknown_how: Compare a reported sandbox charge on a discounted account with list
+    rates.
+summary: >-
+  Luxor's per-session cost call (GetSessionCost) reports each session's lines (CPU, memory, disk above the free 5 GiB, and paused storage) with quantities, list-price amounts, a total and a status that turns FINAL 10.6 to 63.0 s after the session ends. The figure is the reported cost. Without a record the cost is unknown.
+formula: >-
+  Luxor's own totalUsd for the session. Check: each line's quantity × its published rate (vCPU-seconds × $0.000014, GiB-seconds of memory × $0.0000045, GiB-seconds of disk above 5 GiB × $0.00000003, paused-storage GiB-seconds × $0.20 per GiB-month).
+rules:
+  billed_on:
+    answer: '{rate.cpu}, {rate.memory} and {rate.disk} (the first 5 GiB of root disk are free) of the size the session is allocated, while it is running. Workspace storage (snapshots, volumes, sticky disks) is a separate pool at $0.20 per GiB per month.'
+    sources:
+      - https://luxor.ai/docs/pricing
+  starts:
+    answer: Unknown; not yet verified.
+    unknown_how: Read the provider's billing documentation and verify its records.
+  ends:
+    answer: Unknown; not yet verified.
+    unknown_how: Read the provider's billing documentation and verify its records.
+  rounding:
+    answer: 'Billed per second while a session runs, with no minimums (the pricing page: "Everything is billed per second, with no minimums or per-seat fees").'
+    sources:
+      - https://luxor.ai/pricing
+  idle_and_paused:
+    answer: 'A running session bills its vCPU and memory until it is terminated or paused; Luxor never pauses one for inactivity. A paused session bills no CPU or memory, only its preserved state as a paused-storage line (112 GiB-seconds, $0.000009, for 56 s paused).'
+    sources:
+      - https://luxor.ai/pricing
+      - https://luxor.ai/docs/sandbox/concepts
+      - providers/luxor/evidence/2026-11-25-session-cost-api.md#amounts-against-list-prices
+  image_pull:
+    answer: Unknown; not yet verified.
+    unknown_how: Read the provider's billing documentation and verify its records.
+  extra_charges:
+    answer: Unknown; not yet verified.
+    unknown_how: Read the provider's billing documentation and verify its records.
+  left_out:
+    answer: Unknown; not yet verified.
+    unknown_how: Read the provider's billing documentation and verify its records.
+  per_sandbox_data:
+    answer: Unknown; not yet verified.
+    unknown_how: Read the provider's billing documentation and verify its records.
+checks: []
+open_questions: []
+shapes:
+  default:
+  - cpu: [1, 16]
+    memory_mib: [512, 65536]
+    source: https://luxor.ai/docs/sandbox/sdk
+    checked: '2026-11-27'
+    quote: "Validation: `cpu_cores` `1..16`, `memory_mb` `512..65536`"
+    note: "The API accepts up to 16 cores and 64 GB. Workspace limits are Starter: 4 cores and 8 GB RAM; Team: 16 cores and 64 GB RAM. Per-unit vCPU and memory rates price the allocated size."
+price_sheet:
+  active_time_priced: {value: false, source_url: https://luxor.ai/docs/pricing}
+  benchmark_region: {value: null, source_url: https://luxor.ai/docs/pricing}
+  states:
+    idle: {rule: running, note: 'A running session bills its allocated vCPU and memory until it is terminated or paused; no idle discount is published.', source_url: https://luxor.ai/docs/pricing}
+    paused: {rule: none, note: 'Pausing stops CPU and memory charges; Luxor bills the preserved state as a paused-storage line (112 GiB-seconds, $0.000009, for 56 s paused).', source_url: https://luxor.ai/pricing}
+  class_overrides: {}
+  storage:
+    - {kind: disk, status: unknown, source_url: https://luxor.ai/docs/pricing}
+    - {kind: snapshot, status: unknown, source_url: https://luxor.ai/docs/pricing}
+    - {kind: image, status: unknown, source_url: https://luxor.ai/docs/pricing}
+    - {kind: volume, status: unknown, source_url: https://luxor.ai/docs/pricing}

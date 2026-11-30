@@ -34,14 +34,14 @@
     "Credits and discounts"
   ],
   "revisit": {
-    "after": "2026-11-23T09:11:08.284000Z",
+    "after": "2026-11-23T09:03:08.284000Z",
     "until": "2026-11-30T09:01:08.284000Z",
     "interval_s": 3600,
-    "next_read_at": "2026-11-23T09:11:08.284000Z"
+    "next_read_at": "2026-11-23T09:03:08.284000Z"
   },
   "final": false,
   "versions": {
-    "package": "0.17.15",
+    "package": "0.17.32",
     "rules": 1,
     "prices": "sail@2026-11-23"
   },

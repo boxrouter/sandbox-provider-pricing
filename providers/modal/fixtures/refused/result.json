@@ -25,8 +25,8 @@
   "revisit": null,
   "final": true,
   "versions": {
-    "package": "0.17.7",
-    "rules": 4,
+    "package": "0.19.3",
+    "rules": 5,
     "prices": "modal@2026-11-05-065702Z"
   },
   "steps": {

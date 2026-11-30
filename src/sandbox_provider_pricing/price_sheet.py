@@ -6,7 +6,7 @@ from __future__ import annotations
 
 import argparse
 import re
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from decimal import Decimal, localcontext
 from pathlib import Path
 from typing import Any
@@ -28,6 +28,7 @@ from sandbox_provider_pricing.providers import billing as provider_billing
 from sandbox_provider_pricing.shapes import Shape, class_shapes
 from sandbox_provider_pricing.versions import (
     covered_classes,
+    find_class,
     latest_version,
     priced_provider_ids,
     seed_versions,
@@ -178,6 +179,11 @@ def build_price_sheet(
     config names that shape. A size no shape fits is `not_offered`, with no price. A provider class
     with no recorded shapes fails the build, naming it. `exact_sizes` prices every requested size
     exactly, whatever shapes the class sells, for callers that price one exact size.
+
+    Every spec class of the default price class gets a row, and so does every spec class of another
+    price class that has recorded shapes (Agent37's `vm`), each priced with its own price class's
+    rates, meters and billed states. A non-default price class with no recorded shapes (Daytona's
+    `preemptible`) is not a class the provider sells in published sizes and gets no row.
     """
     normalized_configs = _validate_price_configs(price_configs)
     versions = seed_versions()
@@ -187,9 +193,6 @@ def build_price_sheet(
     for provider in priced_provider_ids(versions):
         current = latest_version(provider, versions)
         billing = provider_billing(provider)
-        default = next(
-            (item for item in current["classes"] if item.get("default")), current["classes"][0]
-        )
         providers.extend(
             _provider_sheet(
                 provider,
@@ -201,7 +204,9 @@ def build_price_sheet(
                 storage_statuses=schema["x-text"]["storage_statuses"],
                 shapes=None if exact_sizes else class_shapes(provider, spec_class),
             )
-            for spec_class in covered_classes(default)
+            for price_class in current["classes"]
+            for spec_class in covered_classes(price_class)
+            if price_class.get("default") or spec_class in (billing.get("shapes") or {})
         )
     sheet = {
         "$schema": SCHEMA_ID,
@@ -244,10 +249,8 @@ def _provider_sheet(  # pylint: disable=too-many-arguments,too-many-positional-a
 ) -> dict[str, Any]:
     # This assembly collects the independent benchmark display fields in one provider record.
     # pylint: disable=too-many-locals
-    default = next(
-        (item for item in price_version["classes"] if item.get("default")),
-        price_version["classes"][0],
-    )
+    price_class = find_class(price_version, spec_class)
+    assert price_class is not None, f"{provider}: no price class covers {spec_class}"
     display_facts = billing.get("price_sheet") or {}
     class_facts = (display_facts.get("class_overrides") or {}).get(spec_class, {})
     states = {
@@ -258,15 +261,19 @@ def _provider_sheet(  # pylint: disable=too-many-arguments,too-many-positional-a
     notes = {f"{state}_note": states[state]["note"] for state in ("idle", "paused")}
     region_fact = display_facts.get("benchmark_region") or {}
     region = region_fact.get("value")
-    multiplier = None if region is None else (default.get("region_multipliers") or {}).get(region)
+    multiplier = (
+        None if region is None else (price_class.get("region_multipliers") or {}).get(region)
+    )
     applied_region = region if multiplier is not None else None
     checked_at = str(price_version["retrieved_at"])[:10]
     source_url = price_version["sources"][0]["url"]
-    flat = isinstance((default.get("rates") or {}).get("machine"), dict)
+    flat = isinstance((price_class.get("rates") or {}).get("machine"), dict)
     configs = []
     for vcpu, memory_gib in price_configs:
         size = {"vcpu": vcpu, "memory_gib": memory_gib}
-        shape, raw = _cheapest_fit(price_version, shapes, (vcpu, memory_gib * 1024), applied_region)
+        shape, raw = _cheapest_fit(
+            price_version, spec_class, shapes, (vcpu, memory_gib * 1024), applied_region
+        )
         if shape is None:
             configs.append(_unpriced(size, None, "not_offered", _NOT_OFFERED_REASON, notes))
             continue
@@ -282,8 +289,12 @@ def _provider_sheet(  # pylint: disable=too-many-arguments,too-many-positional-a
                 )
             )
             continue
-        cpu = per_hour(price_version, {"cpu": shape_cpu}, region=applied_region)
-        memory = per_hour(price_version, {"memory_mib": shape_mib}, region=applied_region)
+        cpu = per_hour(
+            price_version, {"cpu": shape_cpu}, class_name=spec_class, region=applied_region
+        )
+        memory = per_hour(
+            price_version, {"memory_mib": shape_mib}, class_name=spec_class, region=applied_region
+        )
         if memory is None and not flat:
             raise ValueError(f"{provider}: no memory component at {shape_cpu}x{shape_mib} MiB")
         running = _range(raw)
@@ -305,7 +316,12 @@ def _provider_sheet(  # pylint: disable=too-many-arguments,too-many-positional-a
             cpu_part = None if cpu_part is None else _upper(cpu_part)
             memory_part = None if memory_part is None else _upper(memory_part)
         idle, paused, idle_cpu, idle_memory = _idle_paused(
-            states, shape_mib, running, (cpu_part, memory_part), price_version
+            states,
+            shape_mib,
+            running,
+            (cpu_part, memory_part),
+            price_version,
+            class_name=spec_class,
         )
         configs.append(
             {
@@ -323,7 +339,7 @@ def _provider_sheet(  # pylint: disable=too-many-arguments,too-many-positional-a
                 "idle_memory_per_hour_usd": _figure(idle_memory, source_url, checked_at),
             }
         )
-    billing_mode = _billing_mode(default, display_facts)
+    billing_mode = _billing_mode(price_class, display_facts)
     region_note = (
         None
         if applied_region is None
@@ -347,9 +363,11 @@ def _provider_sheet(  # pylint: disable=too-many-arguments,too-many-positional-a
             else _basis_text(price_version)
         ),
         **billing_mode,
-        "unit_rates": _unit_rates(default, billing_mode["compute_rates"], applied_region),
+        "unit_rates": _unit_rates(price_class, billing_mode["compute_rates"], applied_region),
         "configs": configs,
-        "storage": _storage(display_facts.get("storage", []), price_version, storage_statuses),
+        "storage": _storage(
+            display_facts.get("storage", []), price_version, price_class, storage_statuses
+        ),
         "source_url": source_url,
         "checked_at": checked_at,
         "billing_rules": _billing_rules(billing),
@@ -364,7 +382,7 @@ def _provider_sheet(  # pylint: disable=too-many-arguments,too-many-positional-a
 COMPUTE_RESOURCES = ("cpu", "memory", "machine")
 
 
-def _billing_mode(default: dict[str, Any], display_facts: dict[str, Any]) -> dict[str, Any]:
+def _billing_mode(price_class: Mapping[str, Any], display_facts: dict[str, Any]) -> dict[str, Any]:
     """Project the typed meter, rate and active-time facts into the sheet.
 
     `billing_mode` is the one meter basis every running-billed compute resource shares, or `mixed`
@@ -372,10 +390,10 @@ def _billing_mode(default: dict[str, Any], display_facts: dict[str, Any]) -> dic
     states and the rate's own unit; a flat per-size machine rate has no single price, so its
     `usd` is null and the sized figures carry the amounts.
     """
-    rates = default.get("rates") or {}
+    rates = price_class.get("rates") or {}
     meters: list[dict[str, Any]] = []
     for resource in COMPUTE_RESOURCES:
-        meter = (default.get("meter") or {}).get(resource)
+        meter = (price_class.get("meter") or {}).get(resource)
         if meter is None or "running" not in meter["billed_states"] or resource not in rates:
             continue
         rate = rates[resource]
@@ -407,7 +425,7 @@ def _billing_mode(default: dict[str, Any], display_facts: dict[str, Any]) -> dic
 
 
 def _unit_rates(
-    default: dict[str, Any], compute_rates: list[dict[str, Any]], region: str | None
+    price_class: Mapping[str, Any], compute_rates: list[dict[str, Any]], region: str | None
 ) -> dict[str, float | None] | None:
     """The hourly price of one vCPU and of one GiB of memory while the sandbox runs.
 
@@ -421,13 +439,13 @@ def _unit_rates(
     if "memory" not in priced:
         return None
     multiplier = Decimal(
-        (default.get("region_multipliers") or {}).get(region, "1") if region else "1"
+        (price_class.get("region_multipliers") or {}).get(region, "1") if region else "1"
     )
 
     def hourly(resource: str) -> float | None:
         if resource not in priced:
             return None
-        rate = default["rates"][resource]
+        rate = price_class["rates"][resource]
         with localcontext(CONTEXT):
             hours = in_rate_unit(rate, Span.exact(SECONDS_PER_HOUR))
             return float(decimal_text(hours.high * Decimal(rate["usd"]) * multiplier))
@@ -453,6 +471,7 @@ def _fitting(shapes: list[Shape] | None, need: tuple[float, float]) -> list[tupl
 
 def _cheapest_fit(
     price_version: dict[str, Any],
+    class_name: str,
     shapes: list[Shape] | None,
     need: tuple[float, float],
     region: str | None,
@@ -469,7 +488,12 @@ def _cheapest_fit(
         (Decimal(raw["high"]), Decimal(raw["low"]), shape, raw)
         for shape in fits
         if (
-            raw := per_hour(price_version, {"cpu": shape[0], "memory_mib": shape[1]}, region=region)
+            raw := per_hour(
+                price_version,
+                {"cpu": shape[0], "memory_mib": shape[1]},
+                class_name=class_name,
+                region=region,
+            )
         )
         is not None
     ]
@@ -545,12 +569,14 @@ def _size_label(vcpu: int, memory_gib: int) -> dict[str, Any]:
     }
 
 
-def _idle_paused(
+def _idle_paused(  # pylint: disable=too-many-arguments
     states: dict[str, dict[str, str]],
     memory_mib: float,
     running: dict[str, float],
     parts: tuple[dict[str, float] | None, dict[str, float] | None],
     version_doc: dict[str, Any],
+    *,
+    class_name: str,
 ) -> tuple[
     dict[str, float] | None,
     dict[str, float] | None,
@@ -574,7 +600,7 @@ def _idle_paused(
                 idle_cpu = None if cpu is None else _upper(cpu)
                 idle_memory = None if memory is None else _upper(memory)
         elif rule == "memory":
-            amount = per_hour(version_doc, {"memory_mib": memory_mib})
+            amount = per_hour(version_doc, {"memory_mib": memory_mib}, class_name=class_name)
             result = None if amount is None else _range(amount)
             if state == "idle":
                 idle_cpu = {"low": 0.0, "high": 0.0}
@@ -582,8 +608,8 @@ def _idle_paused(
         elif rule == "none":
             result = {"low": 0.0, "high": 0.0}
         elif rule == "disk":
-            full = per_hour(version_doc, {"disk_mib": 10 * 1024})
-            free = per_hour(version_doc, {"disk_mib": 5 * 1024})
+            full = per_hour(version_doc, {"disk_mib": 10 * 1024}, class_name=class_name)
+            free = per_hour(version_doc, {"disk_mib": 5 * 1024}, class_name=class_name)
             result = (
                 None
                 if full is None or free is None
@@ -616,6 +642,7 @@ def _storage_entry(
 def _storage(
     storage_facts: list[dict[str, Any]],
     version_doc: dict[str, Any],
+    price_class: Mapping[str, Any],
     storage_statuses: dict[str, Any],
 ) -> list[dict[str, Any]]:
     checked_at = str(version_doc["retrieved_at"])[:10]
@@ -656,12 +683,11 @@ def _storage(
                 ),
             }
         )
-    default: dict[str, Any] = next((c for c in version_doc["classes"] if c.get("default")), {})
     for fact in storage_facts:
         calculation = fact.get("price_version_rate")
         if calculation is None:
             continue
-        rate = (default.get("rates") or {}).get(calculation["resource"])
+        rate = (price_class.get("rates") or {}).get(calculation["resource"])
         if rate is None:
             continue
         if rate["per"] != calculation["per"]:

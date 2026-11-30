@@ -33,6 +33,7 @@ def billable(
     *,
     as_of: str | None = None,
     versions: Sequence[Document] | None = None,
+    **_: object,
 ) -> BillableUsage:
     result = waiting_for_record(evidence, billing, as_of=as_of)
     # The spec's cost shape first: the in-process boxd package states quantities (`usage` lines)

@@ -5,13 +5,13 @@ rules_version: 1
 status:
   best_label: reported
   why_not_higher: Nothing above the provider's own figure exists. A Sailbox's spend record settled within 180.3 s of its end in 16 measured sandboxes and equalled its own usage seconds times its published rates to rounding.
-  would_raise: Nothing. A Sailbox with no spend record is read again until the record is final, then left unknown; list prices are never used to make one.
+  would_raise: Nothing. A Sailbox that ran and has no spend record stays unknown after it is read again until the record is final; one that metered nothing (it never started, or ended within two seconds of its start) has no record and costs zero; list prices are never used to make a cost.
 revisit:
-  after_s: 600
+  after_s: 120
   until_s: 604800
   interval_s: 3600
   final_after_s: 630  # the provider's declared cost_final_within_seconds (600) plus the spec's 30 s grace
-  rationale: Sail reports usage in batches of about a minute; measured figures stopped moving 31.7 to 180.3 s after the end. The declared 600 s is 3.3 times the longest, so the first read waits for it. No later correction window is stated; 7 days is a chosen default.
+  rationale: Sail reports usage in batches of about a minute; measured figures settled 31.7 to 180.3 s after the end. A first read at 120 s leaves several unpriced retries inside the declared 600 s; one read at its edge left a working sandbox unpriced in production. 7 days is a chosen default.
   unverified_default: false
 reported_at_list_price:
   value: true
@@ -20,7 +20,7 @@ reported_under_account_rate:
   value: null
   unknown_how: Compare a negotiated-rate organization's spend figure with its usage times the list rates; the 2026-11-23 measurements were on one list-rate Free plan organization.
 summary: >-
-  Sail's spend API reports each Sailbox's used vCPU seconds, memory GiB seconds and disk GiB seconds and the cost it works out from them at its published rates, as a per-Sailbox record and an account total. The figure is reported in batches of about a minute and settled 31.7 to 180.3 s after the end in measured sandboxes. Without a record the cost is unknown.
+  Sail's spend API reports each Sailbox's used vCPU seconds, memory GiB seconds and disk GiB seconds and the cost it works out from them at its published rates, as a per-Sailbox record and an account total. The figure is reported in batches of about a minute and settled 31.7 to 180.3 s after the end in measured sandboxes. A Sailbox that ran and has no record is unknown; one that metered nothing has no record and costs zero.
 formula: >-
   Sail's own cost_usd_nanos for the Sailbox, from GET /sailboxes/spend, read after it is final. Check: used vCPU seconds × CPU rate + used memory GiB seconds × memory rate + used disk GiB seconds × disk rate.
 rules:
@@ -30,7 +30,7 @@ rules:
     sources: [https://docs.sailresearch.com/sailboxes-pricing.md, providers/sail/evidence/2026-11-23-cost-vs-spend.md#verdict]
   starts:
     answer: >-
-      Cold-starting time is not billed. Billed running seconds were within 1 s of the time between the create returning and the destroy, except for a first partial batch.
+      Cold-starting time is not billed. Billed running seconds were within 1 s of the time between the create returning and the destroy, except for a first partial batch. Sailbox creation costs {rate.creation} (waived for Pro and Enterprise); no creation charge is counted, which assumes the Pro plan or above.
     sources: [https://docs.sailresearch.com/sailboxes-pricing.md, providers/sail/evidence/2026-11-23-settle-lag.md#results]
   ends:
     answer: >-
@@ -68,6 +68,10 @@ checks:
     title: Cost against the spend API and usage times rates
     file: evidence/2026-11-23-cost-vs-spend.md
     result: One 60 s Sailbox with a known workload read through the adapter ended with a cost equal to the spend API total and to its usage times the published rates to rounding. One organization, one Sailbox.
+  - date: '2026-11-25'
+    title: Time to a priced cost for a working Sailbox through Cloud
+    file: evidence/2026-11-25-time-to-priced.md
+    result: Three Sailboxes that ran ~9 s of execs each were priced on the first provider read 604 to 617 s after destroy. The same day a production chain check failed at 630 s on one that ran 18.5 s of execs - a first read at the window edge left no retry inside it. One region.
 open_questions:
   - question: Is the creation charge part of cost_usd_nanos on an organization that pays it? The measured organization has creation fees waived and every record showed creation_count 0.
     how: On an organization that does not waive creation fees, create one Sailbox and compare its cost_usd_nanos with usage times the rates plus the $0.01 creation charge.

@@ -1,0 +1,4 @@
+# Beam: file stream rows and BYOK acceptance (2026-11-23)
+
+- `tester-files-stream-v1.json`: the SPS tester (`sandbox-provider-spec test beam --test files.stream.v1`, sps-provider-beam 0.1.4, run from the devbox by the founder's one-time waiver of the test-server rule for this run) against the live Beam workspace: `files.stream.v1.write.64mib` passed (25.9 s), `write.1gib` passed (329.0 s of the 600 s row), `read.64mib` passed (10.4 s), `read.1gib` passed (163.5 s). The 5 GiB rows are not claimed (`limits.file_bytes` is 1 GiB): write `too_large`, read `provider_error` after 929 s.
+- `provider-accept-beam-byok.md`: `qa provider-accept --provider beam --level byok --env local` on a private Cloud at main `bc0daa89ac` + the Beam fixes of that day (qa report `reports/local/20261123T143434Z-08ef20-adhoc.json`): no failing Beam check; 15 rows pass, cleanup zero leaks.

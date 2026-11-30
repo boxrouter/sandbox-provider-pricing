@@ -188,7 +188,7 @@ def test_an_old_fixtures_rules_version_returns_that_versions_formula_not_the_new
     fixture = ROOT / "providers/modal/fixtures/best/result.json"
     recorded = json.loads(fixture.read_text(encoding="utf-8"))["versions"]
     newest = cost_method("modal", recorded["prices"], recorded["rules"])
-    assert newest["rules_version"] == 4
+    assert newest["rules_version"] == 5
     for old in (2, 3):
         # A result priced under an earlier rules version records that version.
         entry = cost_method("modal", recorded["prices"], old)

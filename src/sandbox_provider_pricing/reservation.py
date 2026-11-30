@@ -59,8 +59,10 @@ def reservation_quote(  # pylint: disable=too-many-arguments,too-many-locals
 
     Egress and retained storage are outside this resource-duration quote. A rate billed on
     the larger of request and use has no finite ceiling from these inputs. The version's
-    `coverage` must state every billable charge as in the quote, not billed or unbounded;
-    a charge it leaves unstated makes the quote `unknown`. No usage evidence is fabricated
+    `coverage` must state every billable charge as in the quote, not billed, excluded by
+    product policy or unbounded; a charge it leaves unstated makes the quote `unknown`.
+    `excluded` means the provider still bills the charge but it is outside the customer's
+    reservation quote. No usage evidence is fabricated
     and neither price() nor cost() is called.
     """
     if isinstance(duration_seconds, bool) or not isinstance(
@@ -90,7 +92,7 @@ def reservation_quote(  # pylint: disable=too-many-arguments,too-many-locals
     if gaps:
         result["held_back_by"] = gaps
         return result
-    result["excluded"] += _unbounded_charges(version)
+    result["excluded"] += _excluded_charges(version)
     with localcontext(CONTEXT):
         total, reasons, unbounded = _state_quote(price_class, size, seconds, state)
         result["held_back_by"] = reasons
@@ -128,6 +130,16 @@ def _coverage_gaps(version: Document, price_class: Document) -> list[str]:
             gaps.append(f"{kind}: a quote does not price it, so it cannot be in the quote.")
         if treatment == "not_billed" and isinstance(rate, dict) and Decimal(rate["usd"]) > 0:
             gaps.append(f"{kind}: stated as not billed, but the class has a rate for it.")
+        if (
+            treatment == "excluded"
+            and kind in ("cpu", "memory", "disk")
+            and kind in rates
+            and price_class.get("meter", {}).get(kind, {}).get("billed_states")
+        ):
+            gaps.append(
+                f"{kind}: the class would price it in the reservation quote, "
+                "so it cannot be excluded."
+            )
         if treatment != "in_quote" and kind == "creation" and "creation" in rates:
             gaps.append("creation: the class has a creation rate that the quote would price.")
         if treatment == "in_quote" and kind == "creation" and "creation" not in rates:
@@ -147,11 +159,12 @@ def _state_unbounded_coverage(version: Document, reasons: list[str]) -> bool:
     return found
 
 
-def _unbounded_charges(version: Document) -> list[str]:
+def _excluded_charges(version: Document) -> list[str]:
     return [
         f"{kind}: {entry['note']}"
         for kind, entry in version["coverage"].items()
-        if entry["treatment"] == "unbounded" and kind not in _RUNNING_KINDS
+        if entry["treatment"] == "excluded"
+        or (entry["treatment"] == "unbounded" and kind not in _RUNNING_KINDS)
     ]
 
 

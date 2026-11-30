@@ -1,0 +1,130 @@
+# yaml-language-server: $schema=../../../../../schemas/price-version.schema.json
+provider: maritime
+version: maritime@2026-11-24
+effective_from: '2026-11-24T00:00:00Z'
+retrieved_at: '2026-11-24T04:10:00Z'
+month_hours: '730'
+sources:
+- url: https://maritime.sh/docs/billing.md
+  quote: '| **Virtual machine** | $0.0055 per vCPU-hour + $0.00275 per GB-hour of
+    memory | Paused (only with onIdle set to pause): $0.08 per GB-month of disk. By
+    default it ends with its disk when idle or at its time limit |'
+- url: https://maritime.sh/docs/billing.md
+  quote: Virtual machines and computers are billed per second at their hourly rate
+    while awake, with no minimum.
+- url: https://maritime.sh/docs/billing.md
+  quote: Machines are billed per second. A month and a GB-month are 730 hours.
+- url: https://maritime.sh/docs/billing.md
+  quote: Disk is included while a machine is awake.
+- url: https://maritime.sh/docs/billing.md
+  quote: Virtual machines and swarm virtual machines take any size from 1 to 16 vCPU,
+    1 to 64 GB of memory and 5 to 500 GB of disk; disk is included.
+- url: https://maritime.sh/docs/billing.md
+  quote: '| **small (default)** | 2 | 4 GB | 12 GB | $0.022 |'
+- url: https://maritime.sh/docs/billing.md
+  quote: 'Every plan fee becomes usage credit, one for one: a $100 Growth plan gives
+    you $100 of usage each month. Every plan pays the same rates.'
+- url: https://maritime.sh/docs/billing.md
+  quote: 'Residential IPs are the one add-on with a charge of its own: $10 a month,
+    paid upfront to your card when you turn them on and again on the 1st of each month
+    a workload still uses them.'
+- url: https://maritime.sh/pricing
+  quote: Virtual machine $0.0055 per vCPU-hour + $0.00275 per GB-hour Per second,
+    no minimum
+- url: https://maritime.sh/pricing
+  quote: Asleep Only if you set it to pause when idle; by default an idle virtual
+    machine ends and its disk is deleted $0.08 per GB-month of disk
+classes:
+- name: default
+  default: true
+  rates:
+    cpu:
+      usd: '0.0055'
+      per: vcpu-hour
+    memory:
+      usd: '0.00275'
+      per: gb-hour
+      size_per_unit: '1'
+    disk:
+      usd: '0.08'
+      per: gb-month
+      size_per_unit: '1'
+  meter:
+    cpu:
+      basis: allocated
+      billed_states:
+      - running
+    memory:
+      basis: allocated
+      billed_states:
+      - running
+    disk:
+      basis: allocated
+      billed_states:
+      - paused
+exclusions:
+- 'Plan fees and included credit are not part of a sandbox cost: every monthly plan
+  fee becomes usage credit at the same rates ($20 Starter, $100 Growth, $500 Scale,
+  $5,000 Dedicated a month).'
+- 'Other products at other rates: agent boxes ($1 a month per 2 GB), swarm servers
+  ($1 a minute while rented), Linux desktops ($0.12 an hour), Windows desktops ($0.18
+  an hour) and Android phones ($0.15 an hour). The virtual machine is the only kind
+  a BoxRouter sandbox creates.'
+- 'Residential IPs: $10 a month plus $7 per GB of traffic past the first $10; an add-on,
+  never enabled.'
+- AI credits for the model proxy are prepaid separately at provider list price; plans
+  include none.
+- 'Snapshot storage: saved snapshots (POST /v1/sandboxes/{id}/save, /v1/snapshots)
+  have no published rate.'
+coverage:
+  cpu:
+    treatment: in_quote
+    source: https://maritime.sh/docs/billing.md
+    note: Billed per vCPU-hour of the allocated vCPUs while the machine runs.
+  memory:
+    treatment: in_quote
+    source: https://maritime.sh/docs/billing.md
+    note: Billed per GB-hour of the allocated memory while the machine runs; the provider's
+      GB is the memoryMib unit, read as a GiB.
+  disk:
+    treatment: in_quote
+    source: https://maritime.sh/docs/billing.md
+    note: Included while the machine is awake; the allocated disk is billed per GB-month
+      while paused.
+  creation:
+    treatment: not_billed
+    source: https://maritime.sh/docs/billing.md
+    note: No creation charge is published; billing is per second while awake with
+      no minimum.
+  egress:
+    treatment: unbounded
+    source: https://maritime.sh/docs/billing.md
+    note: No egress charge is published for virtual machines; the residential-IP add-on
+      prices its own traffic and is never enabled by BoxRouter.
+  snapshot_storage:
+    treatment: unbounded
+    source: https://maritime.sh/docs/billing.md
+    note: Sandboxes can be saved to snapshots and restored; no snapshot storage charge
+      is published.
+  image_storage:
+    treatment: unbounded
+    source: https://maritime.sh/docs/billing.md
+    note: Stock and customer templates and OCI images are accepted on create; no image
+      storage charge is published.
+  volume_storage:
+    treatment: not_billed
+    source: https://maritime.sh/docs/billing.md
+    note: No volume product is published for virtual machines.
+  requests:
+    treatment: unbounded
+    source: https://maritime.sh/docs/billing.md
+    note: No per-request or per-use charge is published.
+open_questions:
+- GB vs GiB is not defined by Maritime. The billed quantity is the sandbox's memoryMib
+  and diskGib integer, and the preset table's 4 GB equals 4096 MiB, so a GB is read
+  as a GiB (size_per_unit 1).
+- Whether a paused virtual machine's disk charge appears in the per-sandbox usage
+  records; the running-interval records carry no paused period (providers/maritime/evidence/).
+- Whether a closed usage record's costUsd can change after it settles; a daily re-read
+  would settle it.
+- Egress and snapshot storage rates are not published; unpublished is never free.

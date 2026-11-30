@@ -1,0 +1,111 @@
+{
+  "provider": "maritime",
+  "sandbox_id": "maritime-sandbox-redacted",
+  "sandbox_made": {
+    "value": true,
+    "source": "recorded",
+    "how": "the create succeeded"
+  },
+  "requested": {
+    "cpu": 2,
+    "memory_mib": 4096,
+    "region": null,
+    "options": {}
+  },
+  "calls": [
+    {
+      "name": "create",
+      "sent_at": {
+        "value": "2026-11-24T04:04:44.099Z",
+        "source": "recorded",
+        "how": "the create request was sent"
+      },
+      "returned_at": {
+        "value": "2026-11-24T04:04:45.608Z",
+        "source": "recorded",
+        "how": "the create request returned"
+      },
+      "outcome": "returned"
+    },
+    {
+      "name": "destroy",
+      "sent_at": {
+        "value": "2026-11-24T04:05:45.608Z",
+        "source": "recorded",
+        "how": "the destroy request was sent"
+      },
+      "returned_at": {
+        "value": "2026-11-24T04:05:46.352Z",
+        "source": "recorded",
+        "how": "the destroy request returned"
+      },
+      "outcome": "returned"
+    }
+  ],
+  "provider_times": [
+    {
+      "kind": "started",
+      "at": {
+        "value": "2026-11-24T04:04:45.160122Z",
+        "source": "provider",
+        "how": "Maritime's GET /v1/usage record startedAt."
+      },
+      "field": "Maritime usage startedAt"
+    },
+    {
+      "kind": "ended",
+      "at": {
+        "value": "2026-11-24T04:05:46.190703Z",
+        "source": "provider",
+        "how": "Maritime's GET /v1/sandboxes/{id} endedAt of the ended sandbox."
+      },
+      "field": "Maritime endedAt"
+    }
+  ],
+  "last_seen_alive": null,
+  "noticed_gone": null,
+  "provider_records": [],
+  "measured": {},
+  "provider_reports": {
+    "read_times": {
+      "cost": "2026-11-24T04:07:56.352Z"
+    },
+    "read_at": "2026-11-24T04:07:56.352Z",
+    "cost": {
+      "status": "available",
+      "reason": null,
+      "final": true,
+      "readings": [
+        {
+          "amount": "0.000372",
+          "currency": "USD",
+          "meter": "machine",
+          "interval_start": "2026-11-24T04:04:45.160122Z",
+          "interval_end": "2026-11-24T04:05:46.051903Z",
+          "scope": "sandbox",
+          "source": "reported"
+        }
+      ],
+      "records": [
+        {
+          "source": "Maritime usage API",
+          "read_at": "2026-11-24T04:07:56.352Z",
+          "body": {
+            "sandbox_id": "maritime-sandbox-redacted",
+            "window_from": "2026-11-24T04:04:00Z",
+            "window_to": "2026-11-24T04:07:56Z",
+            "intervals": [
+              {
+                "size": "small",
+                "startedAt": "2026-11-24T04:04:45.160122Z",
+                "endedAt": "2026-11-24T04:05:46.051903Z",
+                "costUsd": "0.000372"
+              }
+            ],
+            "costSoFarUsd": "0.000372"
+          }
+        }
+      ]
+    }
+  }
+}

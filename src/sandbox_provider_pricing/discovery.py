@@ -54,6 +54,17 @@ _METER_BASIS = {
     "max_allocated_used": "larger_of_request_and_use",
 }
 _STATES = ("running", "paused", "stopped")
+#: Items metered over time, which take a meter rule and so a basis of `_METER_BASIS`.
+_METERED = ("cpu", "memory", "disk", "gpu", "machine")
+#: The price fields this version reads. Another field may change what the price charges, so the
+#: price is left out; a provider's own `x-` field changes nothing.
+_PRICE_FIELDS = frozenset(
+    {
+        "item", "price_usd", "unit", "basis", "included", "states", "increment_seconds",
+        "minimum_seconds", "minimum_quantity", "allowance", "size", "region", "gpu_model",
+        "variant",
+    }
+)  # fmt: skip
 
 #: The units each item may use. A unit is the provider's own spelling, so none is converted.
 _UNITS: dict[str, tuple[str, ...]] = {
@@ -92,11 +103,20 @@ def canonical_json(value: object) -> str:
     return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
 
 
+def _runs_linux(entry: object) -> bool:
+    """Whether a discovery class runs Linux, the one system SPS 1.x defines: a class that names
+    another in `os` is left out, as the SPS rule `provider-api/other-systems-left-out` says."""
+    return not isinstance(entry, dict) or entry.get("os", "linux") == "linux"
+
+
 def price_block(discovery: JsonObject) -> list[JsonObject]:
-    """The price block: each class's id and its `prices` list, in the document's order."""
+    """The price block: each Linux class's id and its `prices` list, in the document's order."""
     classes = discovery.get("classes")
     if not isinstance(classes, list) or not classes:
         raise Refused("refused: discovery has no classes")
+    classes = [entry for entry in classes if _runs_linux(entry)]
+    if not classes:
+        raise Refused("refused: discovery has no Linux class")
     block: list[JsonObject] = []
     for entry in classes:
         if not isinstance(entry, dict) or not isinstance(entry.get("id"), str):
@@ -122,14 +142,31 @@ def _text_amount(value: object) -> Decimal:
     return Decimal(value)
 
 
-def _read_item(raw: JsonObject) -> _Item:
+def _unpriced(raw: JsonObject) -> str | None:
+    """Why this version leaves a price out, or None when it can price it. A word that it does not
+    price (an item, unit, basis or state that a later SPS minor may add) leaves out that one price,
+    never the document, and never becomes a price of zero (SPS rule
+    `provider-api/unknown-words-left-out`)."""
     kind, unit, basis = raw.get("item"), raw.get("unit"), raw.get("basis")
+    states = raw.get("states")
+    fields = sorted(key for key in raw if key not in _PRICE_FIELDS and not key.startswith("x-"))
+    if fields:
+        return f"field {fields[0]!r}"
     if kind not in _ITEMS:
-        raise Refused(f"refused: unknown item {kind!r}")
+        return f"item {kind!r}"
+    if not any(unit in units for units in _UNITS.values()):
+        return f"unit {unit!r}"
+    if basis not in _BASES or (kind in _METERED and basis not in _METER_BASIS):
+        return f"basis {basis!r} for item {kind}"
+    if isinstance(states, list) and not set(states) <= set(_STATES):
+        return f"states {states!r}"
+    return None
+
+
+def _read_item(raw: JsonObject) -> _Item:
+    kind, unit = raw.get("item"), raw.get("unit")
     if unit not in _UNITS[cast(str, kind)]:
         raise Refused(f"refused: unit {unit!r} does not fit item {kind}")
-    if basis not in _BASES:
-        raise Refused(f"refused: unknown basis {basis!r}")
     amount = _text_amount(raw.get("price_usd"))
     if amount < 0:
         raise Refused("refused: negative amount")
@@ -262,6 +299,12 @@ def _build_class(entry: JsonObject) -> _Class | None:
         raise Refused(f"refused: class id {built.name!r} is not a valid class name")
     seen: set[str] = set()
     for raw in cast(list[JsonObject], entry["prices"]):
+        if (word := _unpriced(raw)) is not None:
+            built.notes.append(
+                f"Not priced here, because this version does not price {word}: "
+                f"{canonical_json(raw)} (class {built.name})."
+            )
+            continue
         item = _read_item(raw)
         if "region" in raw or "variant" in raw:
             qualifier = raw.get("region") or raw.get("variant")
@@ -286,7 +329,7 @@ def _build_class(entry: JsonObject) -> _Class | None:
                 f"{item.unit} for {item.kind}; this version does not apply it "
                 f"(class {built.name})."
             )
-        if "states" not in raw and item.kind in ("cpu", "memory", "disk", "gpu", "machine"):
+        if "states" not in raw and item.kind in _METERED:
             built.notes.append(
                 f"Billing of {item.kind} in states other than running is not declared "
                 f"(class {built.name})."
@@ -307,7 +350,7 @@ def _place(built: _Class, item: _Item) -> None:
         built.rates.setdefault("machine", {})[key] = rate
     else:
         built.rates[item.kind if item.kind != "create" else "creation"] = _rate(item)
-    if item.kind in ("cpu", "memory", "disk", "gpu", "machine"):
+    if item.kind in _METERED:
         built.meters.setdefault(item.kind, []).append(item)
 
 

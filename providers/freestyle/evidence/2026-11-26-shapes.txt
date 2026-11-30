@@ -1,0 +1,5 @@
+Provider page read for the shape the provider sells. Retrieved: 2026-11-26.
+Source: https://www.freestyle.sh/docs/vms/base-snapshots
+Verbatim excerpt:
+
+| `freestyle/ubuntu-sm` | Ubuntu 24.04 LTS | 2 | 4 GiB | 16 GB |

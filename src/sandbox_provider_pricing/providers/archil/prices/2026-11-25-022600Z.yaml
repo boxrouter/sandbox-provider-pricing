@@ -1,0 +1,104 @@
+# yaml-language-server: $schema=../../../../../schemas/price-version.schema.json
+provider: archil
+version: archil@2026-11-25-022600Z
+effective_from: '2026-11-24T00:00:00Z'
+retrieved_at: '2026-11-25T02:26:00Z'
+supersedes:
+- archil@2026-11-24
+sources:
+- url: https://docs.archil.com/administration/billing
+  quote: Sandbox CPU | $0.055 / vCPU-hour
+- url: https://docs.archil.com/administration/billing
+  quote: Sandbox memory | $0.020 / GiB-hour
+- url: https://docs.archil.com/administration/billing
+  quote: Enterprise pricing is custom
+- url: https://docs.archil.com/administration/billing
+  quote: Compute is metered on the vCPUs and memory a running sandbox is allocated
+- url: https://docs.archil.com/administration/billing
+  quote: Stopping or pausing a sandbox stops compute charges
+- url: https://docs.archil.com/administration/billing
+  quote: its disk data remains subject to storage pricing
+- url: https://docs.archil.com/administration/billing
+  quote: Active storage | $0.20 / GiB-month
+- url: https://docs.archil.com/administration/billing
+  quote: Archive storage (Archil-managed disks only) | $0.025 / GB-month
+- url: https://docs.archil.com/administration/billing
+  quote: Data transfer out of Archil | $0.07 / GB
+- url: https://docs.archil.com/administration/billing
+  quote: These rates do not apply to serverless tool calls, which use the per-call rate.
+classes:
+- name: default
+  default: true
+  rates:
+    cpu:
+      usd: '0.055'
+      per: vcpu-hour
+    memory:
+      usd: '0.020'
+      per: gib-hour
+  meter:
+    cpu:
+      basis: allocated
+      billed_states:
+      - running
+    memory:
+      basis: allocated
+      billed_states:
+      - running
+exclusions:
+- These rates apply to Developer and Team accounts only; Enterprise pricing is custom.
+- Monthly plan minimums, credits, and Enterprise custom usage rates are not included.
+- Archil disk storage, data transfer and any external volume charges are not included
+  in the sandbox compute usage endpoint.
+coverage:
+  cpu:
+    treatment: in_quote
+    source: https://docs.archil.com/administration/billing
+    note: Billed per vCPU-hour of allocated vCPUs while the sandbox runs.
+  memory:
+    treatment: in_quote
+    source: https://docs.archil.com/administration/billing
+    note: Billed per GiB-hour of allocated memory while the sandbox runs.
+  disk:
+    treatment: unbounded
+    source: https://docs.archil.com/administration/billing
+    note: The sandbox's root filesystem is an Archil disk, billed as active storage (a time-weighted average of
+      the data in Archil's high-speed layer) plus archive storage, so a size and a duration give no ceiling.
+  creation:
+    treatment: unbounded
+    source: https://docs.archil.com/administration/billing
+    note: No per-creation fee is published. Not published on the pages checked; treated as possibly billable,
+      never as free.
+  egress:
+    treatment: unbounded
+    source: https://docs.archil.com/administration/billing
+    note: Data leaving Archil is billed per GB, so a size and a duration give no ceiling.
+  snapshot_storage:
+    treatment: unbounded
+    source: https://docs.archil.com/administration/billing
+    note: No separate snapshot or checkpoint rate is published; retained disk data is subject to storage pricing.
+      Not published as its own charge; treated as possibly billable, never as free.
+  image_storage:
+    treatment: unbounded
+    source: https://docs.archil.com/administration/billing
+    note: No sandbox image storage charge is published. Not published on the pages checked; treated as possibly
+      billable, never as free.
+  volume_storage:
+    treatment: unbounded
+    source: https://docs.archil.com/administration/billing
+    note: A mounted Archil disk is billed as active storage plus archive storage, so a size and a duration give
+      no ceiling.
+  requests:
+    treatment: unbounded
+    source: https://docs.archil.com/administration/billing
+    note: No per-request charge on a sandbox is published; serverless tool calls have their own per-call rate
+      and are not a sandbox charge. Not published for sandboxes; treated as possibly billable, never as free.
+open_questions:
+- The Enterprise account's negotiated rates are not public; use the provider-reported
+  per-sandbox usage cost for BYOK.
+- The published pricing page does not state disk storage rates for a sandbox root
+  filesystem separately from the documented compute usage endpoint.
+- 'Correction: this version supersedes archil@2026-11-24 from the same effective date; no rate, class or
+  source changed. It adds `coverage`, which states each billable charge as in the reservation quote, not
+  billed, or unbounded, so a quote can say what it leaves out, and quotes the pages'' storage and data-transfer
+  rows that the coverage reads. The pages were read again on 2026-11-25.'

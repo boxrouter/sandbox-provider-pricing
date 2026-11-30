@@ -323,25 +323,42 @@ def test_minimum_quantity_is_noted_and_not_applied() -> None:
     assert any("2 vCPUs" in text for text in version["open_questions"])
 
 
+def test_a_unit_of_another_item_is_refused() -> None:
+    item = {"item": "cpu", "price_usd": "1", "unit": "gib_second", "basis": "allocated"}
+    assert refusal(make([item])) == "refused: unit 'gib_second' does not fit item cpu"
+
+
+CPU = {"item": "cpu", "price_usd": "1", "unit": "vcpu_second", "basis": "used"}
+
+
 @pytest.mark.parametrize(
-    ("item", "reason"),
+    ("item", "word"),
     [
-        (
-            {"item": "cpu", "price_usd": "1", "unit": "gib_second", "basis": "allocated"},
-            "refused: unit 'gib_second' does not fit item cpu",
-        ),
-        (
-            {"item": "bandwidth", "price_usd": "1", "unit": "gib", "basis": "used"},
-            "refused: unknown item 'bandwidth'",
-        ),
-        (
-            {"item": "cpu", "price_usd": "1", "unit": "vcpu_second", "basis": "guessed"},
-            "refused: unknown basis 'guessed'",
-        ),
+        ({**CPU, "item": "bandwidth", "unit": "gib"}, "item 'bandwidth'"),
+        ({**CPU, "item": "snapshot", "unit": "gib_month"}, "item 'snapshot'"),
+        ({**CPU, "unit": "vcpu_minute"}, "unit 'vcpu_minute'"),
+        ({**CPU, "basis": "guessed"}, "basis 'guessed' for item cpu"),
+        ({**CPU, "basis": "count"}, "basis 'count' for item cpu"),
+        ({**CPU, "states": ["running", "hibernated"]}, "states ['running', 'hibernated']"),
+        ({**CPU, "tiers": [{"up_to": 10}]}, "field 'tiers'"),
     ],
 )
-def test_malformed_items_are_refused(item: dict[str, Any], reason: str) -> None:
-    assert refusal(make([item])) == reason
+def test_a_price_this_version_cannot_express_is_left_out_with_a_note(
+    item: dict[str, Any], word: str
+) -> None:
+    """A word that a later SPS minor may add leaves out that one price, never the document, and
+    never becomes a price of zero (SPS rule `provider-api/unknown-words-left-out`)."""
+    memory = {"item": "memory", "price_usd": "0.000002", "unit": "gib_second", "basis": "allocated"}
+    version = build(make([memory, item]))
+    assert set(version["classes"][0]["rates"]) == {"memory"}
+    assert any(f"does not price {word}:" in text for text in version["open_questions"])
+    assert len(version["sources"]) == 1
+
+
+def test_a_provider_field_on_a_price_changes_nothing() -> None:
+    item = {"item": "cpu", "price_usd": "0.00001", "unit": "vcpu_second", "basis": "allocated"}
+    version = build(make([{**item, "x-acme-sku": "c1"}]))
+    assert version["classes"][0]["rates"]["cpu"]["usd"] == "0.00001"
 
 
 def test_one_item_priced_twice_is_refused() -> None:
@@ -531,3 +548,31 @@ def test_a_billing_record_may_say_prices_discovery() -> None:
     validate_billing(sample | {"prices": "discovery"})
     with pytest.raises(ValueError, match="prices"):
         validate_billing(sample | {"prices": "hand"})
+
+
+def _with_other_system_class(document: dict[str, Any]) -> dict[str, Any]:
+    """`document` with a first class for an operating system other than Linux, priced lower."""
+    other = copy.deepcopy(document["classes"][0])
+    other.update(id="mac", os="macos")
+    other["prices"] = [
+        {**item, "price_usd": "0.0000001"} for item in other["prices"] if "price_usd" in item
+    ]
+    return {**document, "classes": [other, *document["classes"]]}
+
+
+def test_a_class_for_another_system_is_left_out_of_the_version() -> None:
+    """SPS rule `provider-api/other-systems-left-out`: the version and its digest are those of
+    the Linux classes alone."""
+    document = _with_other_system_class(load("example"))
+
+    version = build(document)
+
+    assert [item["name"] for item in version["classes"]] == ["default"]
+    assert version["discovery_digest"] == digest(load("example"))
+
+
+def test_a_discovery_with_no_linux_class_is_refused() -> None:
+    document = _with_other_system_class(load("example"))
+    document["classes"] = document["classes"][:1]
+
+    assert refusal(document) == "refused: discovery has no Linux class"

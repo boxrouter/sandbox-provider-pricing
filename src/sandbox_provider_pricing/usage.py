@@ -484,12 +484,14 @@ def stored_rates_match(
     )
 
 
-def spec_cost(
+def spec_cost(  # pylint: disable=too-many-arguments
     evidence: Document,
     billing: Document,
     result: BillableUsage | None = None,
     *,
     as_of: str | None = None,
+    accruing_when_covered: bool = False,
+    observed_end: datetime | None = None,
 ) -> BillableUsage | None:
     """A sandbox's cost as the spec states it, or None when the report is not in the spec's shape.
 
@@ -497,6 +499,9 @@ def spec_cost(
     `meter` equal to the line's item. Nothing counts before the adapter says the cost is final
     (the report is marked `final: false` while it is `accruing`) and this provider's own
     `revisit.after_s` has passed since the sandbox ended; until then the result stays waiting.
+    A rule that passes `accruing_when_covered` counts a still-accruing report once its periods
+    already cover the sandbox's whole life — the provider's own figure for a complete interval,
+    still not final — where an accruing report whose periods leave life out keeps waiting.
     A report read before the sandbox ended (`cost.capture`, taken just before a destroy of a
     provider that deletes its cost with the sandbox) has no later read to wait for, so the
     adapter's `final` is all it needs.
@@ -509,27 +514,49 @@ def spec_cost(
     readings = None if found is None else spec_cost_readings(found[0])
     if found is None or readings is None:
         return None
-    report, read_at_text = found
+    report, read_at = found[0], parse_datetime(found[1])
     result = waiting_for_record(evidence, billing, as_of=as_of) if result is None else result
-    read_at, end = parse_datetime(read_at_text), revisit_end(evidence)
-    if (
-        report.get("final") is False
-        or end is None
-        or read_at is None
-        or 0 <= (read_at - end).total_seconds() < billing["revisit"]["after_s"]
-    ):
-        return result
+    end = revisit_end(evidence)
+    # An externally deleted sandbox may have no provider end record or destroy call. Cloud's
+    # observed end anchors the wait for a final report; it is never a billed interval bound.
+    if end is None:
+        if observed_end is not None and read_at is not None and read_at < observed_end:
+            return result
+        end = observed_end
     # A line with no period at all is a fee; every other line must show its whole period.
     periods = [row for row in readings if row.get("interval_start") or row.get("interval_end")]
     # Reported and calculated lines are money for stretches of time, so a gap in them is cost
     # left out. Usage lines state the sandbox's active runs, and a paused sandbox has none.
-    if periods and not covers_sandbox(
+    covered = not periods or covers_sandbox(
         evidence, result, periods, gaps=readings[0]["source"] != "usage"
+    )
+    # An accruing report waits unless this rule takes an accruing figure whose periods already
+    # cover the sandbox's whole life (the provider's own figure for a complete interval).
+    final_or_covered = report.get("final") is not False or bool(
+        accruing_when_covered and periods and covered
+    )
+    if (
+        not final_or_covered
+        or end is None
+        or read_at is None
+        or 0 <= (read_at - end).total_seconds() < billing["revisit"]["after_s"]
+        or not covered
     ):
         return result
     if readings[0]["source"] == "reported":
         how = f"{billing['name']} per-sandbox Core cost report: the sum of its lines."
         return report_cost(result, decimal_total(row["amount"] for row in readings), how, periods)
+    return _metered_cost(readings, periods, result, billing)
+
+
+def _metered_cost(
+    readings: list[Document],
+    periods: list[Document],
+    result: BillableUsage,
+    billing: Document,
+) -> BillableUsage:
+    """The spec's `calculated` or `usage` lines: each line's quantity and unit from the
+    provider's Core cost report, priced later from the sandbox's price version."""
     reported_periods(result, periods)
     metered = [
         {

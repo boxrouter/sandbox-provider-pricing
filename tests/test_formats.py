@@ -87,6 +87,15 @@ def test_every_rate_unit_enum_is_open() -> None:
     ] == []
 
 
+def test_the_coverage_treatment_enum_is_open() -> None:
+    """`excluded` reached the price versions before the OpenAPI enum had it, so clients read
+    `treatment` as the known values plus any string and treat an unknown one as not in the quote."""
+    treatment = load_schema("price-version")["$defs"]["coverage_entry"]["properties"]["treatment"]
+    assert treatment["x-boxrouter-open-enum"] is True
+    assert treatment["type"] == "string"
+    assert "not in the quote" in treatment["description"]
+
+
 def test_source_is_the_same_six_values_in_usage_and_cost() -> None:
     assert load_schema("usage")["$defs"]["source"]["enum"] == SOURCES
     assert load_schema("cost")["$defs"]["source"]["enum"] == SOURCES

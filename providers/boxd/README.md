@@ -47,6 +47,7 @@ From [`boxd@2026-11-02-082924Z`](../../src/sandbox_provider_pricing/providers/bo
 
 ## Our measurements
 
+- 2026-11-25: [When a finished sandbox's cost is first priced through Cloud](evidence/2026-11-25-time-to-priced.md). 5 of 5 sandboxes had a priced cost 1,386 to 1,387 s after the destroy call returned, read on the production revisit schedule; not final. A 2026-11-25 smoke found nothing through 3,300 s, so the check's bound derives from the declared 3,600 s ceiling.
 - 2026-11-22: [When a finished sandbox's cost is first known](evidence/2026-11-22-cost-first-known.md). 4 of 4 sandboxes had a known cost 661 to 799 s after the destroy call returned (median 782 s). No figure changed while it was watched after that.
 
 ## Price versions

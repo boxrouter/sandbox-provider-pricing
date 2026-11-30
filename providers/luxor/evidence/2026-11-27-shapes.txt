@@ -1,0 +1,11 @@
+Provider pages read for the shapes the provider sells. Retrieved: 2026-11-27.
+Each page's excerpts below are the figures as a page fetch returned them; the shapes
+in billing.yaml quote these lines.
+
+Source: https://luxor.ai/docs/sandbox/sdk
+Validation: `cpu_cores` `1..16`, `memory_mb` `512..65536`, volume size `1 MiB` to `50 GiB`.
+
+Source: https://luxor.ai/docs/pricing
+| Machine size        | 4 cores, 8 GB RAM                                                                | 16 cores, 64 GB RAM                           |
+| Sandbox vCPU        | $0.000014 per second                                                             |                                               |
+| Sandbox Memory      | $0.0000045 per GiB/second                                                       |                                               |

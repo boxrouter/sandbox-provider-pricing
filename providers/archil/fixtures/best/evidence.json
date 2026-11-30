@@ -1,0 +1,191 @@
+{
+  "provider": "archil",
+  "sandbox_id": "01a2155f-e75a-7605-89f2-85e2875d0e89",
+  "sandbox_made": {
+    "value": true,
+    "source": "recorded",
+    "how": "The labelled run recorded a successful created event."
+  },
+  "requested": {
+    "cpu": 1,
+    "memory_mib": 2048,
+    "region": "aws-us-east-1",
+    "options": {}
+  },
+  "calls": [
+    {
+      "name": "create",
+      "sent_at": {
+        "value": null,
+        "source": "unknown",
+        "how": "The labelled run did not record when the create request was sent."
+      },
+      "returned_at": {
+        "value": "2026-11-26T01:02:17.975111+00:00",
+        "source": "recorded",
+        "how": "Timestamp on the labelled run's created event."
+      },
+      "outcome": "returned"
+    },
+    {
+      "name": "destroy",
+      "sent_at": {
+        "value": null,
+        "source": "unknown",
+        "how": "The labelled run did not record when the destroy request was sent."
+      },
+      "returned_at": {
+        "value": "2026-11-26T01:07:31.605453+00:00",
+        "source": "recorded",
+        "how": "Timestamp on the labelled run's destroyed event."
+      },
+      "outcome": "returned"
+    }
+  ],
+  "provider_times": [
+    {
+      "kind": "started",
+      "at": {
+        "value": "2026-11-26T01:02:17.006179Z",
+        "source": "provider",
+        "how": "Archil sandbox record running_at."
+      },
+      "field": "Archil running_at"
+    },
+    {
+      "kind": "paused",
+      "at": {
+        "value": "2026-11-26T01:04:39.687755Z",
+        "source": "provider",
+        "how": "Archil paused sandbox record finished_at."
+      },
+      "field": "Archil finished_at",
+      "read": "status paused"
+    },
+    {
+      "kind": "resumed",
+      "at": {
+        "value": "2026-11-26T01:07:10.989476+00:00",
+        "source": "recorded",
+        "how": "Timestamp on the labelled run's resumed event; no provider running_at after resume was captured."
+      },
+      "field": "recorded resume event"
+    }
+  ],
+  "last_seen_alive": {
+    "value": "2026-11-26T01:02:18.033956+00:00",
+    "source": "recorded",
+    "how": "Timestamp when the run recorded an Archil GET showing status running."
+  },
+  "noticed_gone": {
+    "value": "2026-11-26T01:10:32.029725+00:00",
+    "source": "recorded",
+    "how": "Timestamp when the run recorded an Archil GET returning 404."
+  },
+  "provider_records": [
+    {
+      "source": "archil.sandbox",
+      "read_at": "2026-11-26T01:02:18.033956+00:00",
+      "body": {
+        "success": true,
+        "data": {
+          "sandbox_id": "01a2155f-e75a-7605-89f2-85e2875d0e89",
+          "name": "bxr-f92b9a507863fcc5578a27c70e9f2991",
+          "labels": {
+            "boxrouter-body": "143052093446509ddd8affbcb078bba4",
+            "boxrouter-create": "f92b9a507863fcc5578a27c70e9f2991",
+            "run": "archil-evidence-20261126-010216"
+          },
+          "status": "running",
+          "vcpu_count": 1,
+          "mem_size_mib": 2048,
+          "max_ttl_seconds": 900,
+          "idle_ttl_seconds": 1800,
+          "on_timeout": "delete",
+          "max_concurrent_execs": 32,
+          "enable_service_ingress": false,
+          "created_at": "2026-11-26T01:02:16.414479Z",
+          "running_at": "2026-11-26T01:02:17.006179Z",
+          "last_active_at": "2026-11-26T01:02:16.414479Z",
+          "base_image": "python:3.14-slim@sha256:cad9a2c871761c413caa6fdd6441c783451e740a48aaeba60ae62a8b53525ef6",
+          "image_digest": "sha256:1c5b55a88f93dff8bd2c0973b10c8909f6bd6b6be79fed29ad5f8f45d010863c",
+          "platform": "amd64"
+        }
+      }
+    },
+    {
+      "source": "archil.sandbox",
+      "read_at": "2026-11-26T01:07:10.416244+00:00",
+      "body": {
+        "success": true,
+        "data": {
+          "sandbox_id": "01a2155f-e75a-7605-89f2-85e2875d0e89",
+          "name": "bxr-f92b9a507863fcc5578a27c70e9f2991",
+          "labels": {
+            "boxrouter-body": "143052093446509ddd8affbcb078bba4",
+            "boxrouter-create": "f92b9a507863fcc5578a27c70e9f2991",
+            "run": "archil-evidence-20261126-010216"
+          },
+          "status": "paused",
+          "vcpu_count": 1,
+          "mem_size_mib": 2048,
+          "max_ttl_seconds": 900,
+          "idle_ttl_seconds": 1800,
+          "on_timeout": "delete",
+          "max_concurrent_execs": 32,
+          "enable_service_ingress": false,
+          "created_at": "2026-11-26T01:02:16.414479Z",
+          "running_at": "2026-11-26T01:02:17.006179Z",
+          "finished_at": "2026-11-26T01:04:39.687755Z",
+          "last_active_at": "2026-11-26T01:02:18.111092Z",
+          "exit_reason": "paused by user",
+          "base_image": "python:3.14-slim@sha256:cad9a2c871761c413caa6fdd6441c783451e740a48aaeba60ae62a8b53525ef6",
+          "image_digest": "sha256:1c5b55a88f93dff8bd2c0973b10c8909f6bd6b6be79fed29ad5f8f45d010863c",
+          "platform": "amd64",
+          "checkpoint": "sandbox-01a2155f-e75a-7605-89f2-85e2875d0e89-epoch-1"
+        }
+      }
+    }
+  ],
+  "measured": {},
+  "provider_reports": {
+    "read_times": {
+      "cost": "2026-11-26T01:10:32.010130+00:00"
+    },
+    "read_at": "2026-11-26T01:10:32.010130+00:00",
+    "cost": {
+      "status": "available",
+      "reason": null,
+      "final": true,
+      "readings": [
+        {
+          "amount": "0.006333",
+          "currency": "USD",
+          "meter": "machine",
+          "scope": "sandbox",
+          "source": "reported"
+        }
+      ],
+      "records": [
+        {
+          "source": "Archil GET /api/sandboxes/{id}/usage",
+          "read_at": "2026-11-26T01:10:32.010130+00:00",
+          "body": {
+            "success": true,
+            "data": {
+              "sandbox_id": "01a2155f-e75a-7605-89f2-85e2875d0e89",
+              "as_of": "2026-11-26T01:10:31Z",
+              "vcpu_hours": 0.066667,
+              "memory_gib_hours": 0.133333,
+              "rates": {
+                "vcpu_hour": 0.055,
+                "memory_gib_hour": 0.02
+              },
+              "cost": 0.006333
+            }
+          }
+        }
+      ]
+    }
+  }
+}

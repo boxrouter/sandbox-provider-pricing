@@ -1,0 +1,268 @@
+{
+  "provider": "maritime",
+  "label": "unknown",
+  "total": null,
+  "lines": [],
+  "held_back_by": [
+    {
+      "code": "unreported_quantity",
+      "resource": "time",
+      "text": "The provider did not report the billed time."
+    },
+    {
+      "code": "unreported_quantity",
+      "resource": "disk",
+      "text": "The provider did not report the disk size."
+    }
+  ],
+  "currency": "USD",
+  "basis": "list_price_usage",
+  "reported": null,
+  "excluded": [
+    "Plan fees and included credit are not part of a sandbox cost: every monthly plan fee becomes usage credit at the same rates ($20 Starter, $100 Growth, $500 Scale, $5,000 Dedicated a month).",
+    "Other products at other rates: agent boxes ($1 a month per 2 GB), swarm servers ($1 a minute while rented), Linux desktops ($0.12 an hour), Windows desktops ($0.18 an hour) and Android phones ($0.15 an hour). The virtual machine is the only kind a BoxRouter sandbox creates.",
+    "Residential IPs: $10 a month plus $7 per GB of traffic past the first $10; an add-on, never enabled.",
+    "AI credits for the model proxy are prepaid separately at provider list price; plans include none.",
+    "Snapshot storage: saved snapshots (POST /v1/sandboxes/{id}/save, /v1/snapshots) have no published rate.",
+    "Credits and discounts"
+  ],
+  "revisit": {
+    "after": "2026-11-24T04:07:46.352000Z",
+    "until": "2026-12-01T04:05:46.352000Z",
+    "interval_s": 3600,
+    "next_read_at": "2026-11-24T04:07:46.352000Z"
+  },
+  "final": false,
+  "versions": {
+    "package": "0.17.22",
+    "rules": 1,
+    "prices": "maritime@2026-11-24"
+  },
+  "steps": {
+    "evidence": {
+      "sandbox_made": {
+        "value": true,
+        "source": "recorded",
+        "how": "the create succeeded"
+      },
+      "requested": {
+        "cpu": 2,
+        "memory_mib": 4096,
+        "region": null,
+        "options": {}
+      },
+      "calls": [
+        {
+          "name": "create",
+          "sent_at": {
+            "value": "2026-11-24T04:04:44.099Z",
+            "source": "recorded",
+            "how": "the create request was sent"
+          },
+          "returned_at": {
+            "value": "2026-11-24T04:04:45.608Z",
+            "source": "recorded",
+            "how": "the create request returned"
+          },
+          "outcome": "returned"
+        },
+        {
+          "name": "destroy",
+          "sent_at": {
+            "value": "2026-11-24T04:05:45.608Z",
+            "source": "recorded",
+            "how": "the destroy request was sent"
+          },
+          "returned_at": {
+            "value": "2026-11-24T04:05:46.352Z",
+            "source": "recorded",
+            "how": "the destroy request returned"
+          },
+          "outcome": "returned"
+        }
+      ],
+      "provider_times": [
+        {
+          "kind": "ended",
+          "at": {
+            "value": "2026-11-24T04:05:46.190703Z",
+            "source": "provider",
+            "how": "Maritime's GET /v1/sandboxes/{id} endedAt of the ended sandbox."
+          },
+          "field": "Maritime endedAt"
+        }
+      ],
+      "last_seen_alive": null,
+      "noticed_gone": null,
+      "measured": {},
+      "provider_records": [
+        {
+          "source": "core.cost",
+          "read_at": "2026-11-24T04:05:56.000Z",
+          "body": {
+            "status": "unknown",
+            "reason": "cost_not_final",
+            "readings": []
+          }
+        }
+      ],
+      "provider": "maritime",
+      "sandbox_id": "maritime-sandbox-redacted"
+    },
+    "times": {
+      "start": {
+        "value": null,
+        "source": "unknown",
+        "how": "Waiting for the provider's lifecycle record."
+      },
+      "end": {
+        "value": "2026-11-24T04:05:46.190703Z",
+        "source": "provider",
+        "how": "The provider's own time: Maritime endedAt."
+      }
+    },
+    "sandbox_start": {
+      "value": "2026-11-24T04:04:45.608000Z",
+      "source": "recorded",
+      "how": "When the provider's create call returned."
+    },
+    "sandbox_end": {
+      "value": "2026-11-24T04:05:46.190703Z",
+      "source": "provider",
+      "how": "The provider's own time: Maritime endedAt."
+    },
+    "usage": {
+      "low": {
+        "provider": "maritime",
+        "started": {
+          "at": "2026-11-24T04:04:45.608000Z",
+          "source": "recorded",
+          "observed_at": "2026-11-24T04:05:56Z",
+          "how": "When the provider's create call returned."
+        },
+        "region": {
+          "name": null,
+          "source": "unknown",
+          "observed_at": "2026-11-24T04:05:56Z",
+          "how": "The requested region."
+        },
+        "size": {
+          "cpu": 2,
+          "memory_mib": 4096,
+          "source": "recorded",
+          "observed_at": "2026-11-24T04:05:56Z",
+          "how": "The requested allocation."
+        },
+        "creations": {
+          "count": null,
+          "source": "unknown",
+          "observed_at": "2026-11-24T04:05:56Z",
+          "how": "No provider creation count."
+        },
+        "intervals": [
+          {
+            "state": "running",
+            "seconds": null,
+            "source": "unknown",
+            "observed_at": "2026-11-24T04:05:56Z",
+            "how": "Waiting for Maritime's per-sandbox provider record."
+          }
+        ]
+      },
+      "high": {
+        "provider": "maritime",
+        "started": {
+          "at": "2026-11-24T04:04:45.608000Z",
+          "source": "recorded",
+          "observed_at": "2026-11-24T04:05:56Z",
+          "how": "When the provider's create call returned."
+        },
+        "region": {
+          "name": null,
+          "source": "unknown",
+          "observed_at": "2026-11-24T04:05:56Z",
+          "how": "The requested region."
+        },
+        "size": {
+          "cpu": 2,
+          "memory_mib": 4096,
+          "source": "recorded",
+          "observed_at": "2026-11-24T04:05:56Z",
+          "how": "The requested allocation."
+        },
+        "creations": {
+          "count": null,
+          "source": "unknown",
+          "observed_at": "2026-11-24T04:05:56Z",
+          "how": "No provider creation count."
+        },
+        "intervals": [
+          {
+            "state": "running",
+            "seconds": null,
+            "source": "unknown",
+            "observed_at": "2026-11-24T04:05:56Z",
+            "how": "Waiting for Maritime's per-sandbox provider record."
+          }
+        ]
+      }
+    },
+    "rated": {
+      "low": {
+        "label": "unknown",
+        "total": null,
+        "lines": [],
+        "held_back_by": [
+          {
+            "code": "unreported_quantity",
+            "resource": "time",
+            "text": "The provider did not report the billed time."
+          },
+          {
+            "code": "unreported_quantity",
+            "resource": "disk",
+            "text": "The provider did not report the disk size."
+          }
+        ],
+        "exclusions": [
+          "Plan fees and included credit are not part of a sandbox cost: every monthly plan fee becomes usage credit at the same rates ($20 Starter, $100 Growth, $500 Scale, $5,000 Dedicated a month).",
+          "Other products at other rates: agent boxes ($1 a month per 2 GB), swarm servers ($1 a minute while rented), Linux desktops ($0.12 an hour), Windows desktops ($0.18 an hour) and Android phones ($0.15 an hour). The virtual machine is the only kind a BoxRouter sandbox creates.",
+          "Residential IPs: $10 a month plus $7 per GB of traffic past the first $10; an add-on, never enabled.",
+          "AI credits for the model proxy are prepaid separately at provider list price; plans include none.",
+          "Snapshot storage: saved snapshots (POST /v1/sandboxes/{id}/save, /v1/snapshots) have no published rate.",
+          "Credits and discounts"
+        ],
+        "price_version": "maritime@2026-11-24",
+        "as_of": "2026-11-24T04:05:56Z"
+      },
+      "high": {
+        "label": "unknown",
+        "total": null,
+        "lines": [],
+        "held_back_by": [
+          {
+            "code": "unreported_quantity",
+            "resource": "time",
+            "text": "The provider did not report the billed time."
+          },
+          {
+            "code": "unreported_quantity",
+            "resource": "disk",
+            "text": "The provider did not report the disk size."
+          }
+        ],
+        "exclusions": [
+          "Plan fees and included credit are not part of a sandbox cost: every monthly plan fee becomes usage credit at the same rates ($20 Starter, $100 Growth, $500 Scale, $5,000 Dedicated a month).",
+          "Other products at other rates: agent boxes ($1 a month per 2 GB), swarm servers ($1 a minute while rented), Linux desktops ($0.12 an hour), Windows desktops ($0.18 an hour) and Android phones ($0.15 an hour). The virtual machine is the only kind a BoxRouter sandbox creates.",
+          "Residential IPs: $10 a month plus $7 per GB of traffic past the first $10; an add-on, never enabled.",
+          "AI credits for the model proxy are prepaid separately at provider list price; plans include none.",
+          "Snapshot storage: saved snapshots (POST /v1/sandboxes/{id}/save, /v1/snapshots) have no published rate.",
+          "Credits and discounts"
+        ],
+        "price_version": "maritime@2026-11-24",
+        "as_of": "2026-11-24T04:05:56Z"
+      }
+    }
+  },
+  "as_of": "2026-11-24T04:05:56Z"
+}

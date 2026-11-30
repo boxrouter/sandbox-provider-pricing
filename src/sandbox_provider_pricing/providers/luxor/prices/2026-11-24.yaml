@@ -1,0 +1,118 @@
+# yaml-language-server: $schema=../../../../../schemas/price-version.schema.json
+provider: luxor
+version: luxor@2026-11-24
+effective_from: '2026-11-24T00:00:00Z'
+retrieved_at: '2026-11-24T05:00:00Z'
+sources:
+- url: https://luxor.ai/docs/pricing
+  quote: '| Sandbox vCPU   | $0.000014 per second                     |'
+- url: https://luxor.ai/docs/pricing
+  quote: '| Sandbox Memory | $0.0000045 per GiB/second                |'
+- url: https://luxor.ai/docs/pricing
+  quote: '| Sandbox Disk   | $0.00000003 per GiB/second (5 GiB free)  |'
+- url: https://luxor.ai/docs/pricing
+  quote: '| Storage        | $0.20 per GiB/month, from the first byte |'
+- url: https://luxor.ai/docs/pricing
+  quote: 'Storage is one pool per workspace: snapshots, volumes, runner caches, and
+    sticky disks all draw from it.'
+- url: https://luxor.ai/docs/pricing
+  quote: All usage beyond your plan's included credits is billed at the following
+    per-unit rates
+- url: https://luxor.ai/docs/sandbox/concepts
+  quote: A paused session does not count against your concurrent session limit. Its
+    preserved state counts against your workspace storage quota.
+classes:
+- name: default
+  default: true
+  rates:
+    cpu:
+      usd: '0.000014'
+      per: vcpu-second
+    memory:
+      usd: '0.0000045'
+      per: gib-second
+    disk:
+      usd: '0.00000003'
+      per: gib-second
+  meter:
+    cpu:
+      basis: allocated
+      billed_states:
+      - running
+    memory:
+      basis: allocated
+      billed_states:
+      - running
+    disk:
+      basis: allocated
+      billed_states:
+      - running
+      free_quantity: '5'
+exclusions:
+- 'Plan credits and fees: Starter is $0 with $100 of free credits once a payment method
+  is added; Team is $200 per month billed yearly ($250 monthly) with $100 of credits
+  each month. Credits are spent at the rates above, so they are not a price change.'
+- 'Workspace storage: snapshots, volumes, runner caches and sticky disks draw from
+  one pool priced at $0.20 per GiB per month from the first byte. The pool belongs
+  to the workspace, not to a sandbox, so it is not a sandbox rate here.'
+- 'Runners and Code Reviewer: other Luxor products with their own rates (x64 runners
+  $0.002 per vCPU-minute, macOS runners $0.020, code reviews $1.00 each); not priced
+  here.'
+coverage:
+  cpu:
+    treatment: in_quote
+    source: https://luxor.ai/docs/pricing
+    note: Priced per second of allocated vCPU. The pages do not say which session
+      states are billed; running is assumed and not verified.
+  memory:
+    treatment: in_quote
+    source: https://luxor.ai/docs/pricing
+    note: Priced per GiB-second of allocated memory. The pages do not say which session
+      states are billed; running is assumed and not verified.
+  disk:
+    treatment: in_quote
+    source: https://luxor.ai/docs/pricing
+    note: Priced per GiB-second with 5 GiB free for every sandbox. Whether the root
+      disk is billed while the session is paused is not stated.
+  creation:
+    treatment: unbounded
+    source: https://luxor.ai/docs/pricing
+    note: No per-creation fee is published. Not published; treated as possibly billable,
+      never as free.
+  egress:
+    treatment: unbounded
+    source: https://luxor.ai/docs/pricing
+    note: No egress charge is published. Not published; treated as possibly billable,
+      never as free.
+  snapshot_storage:
+    treatment: unbounded
+    source: https://luxor.ai/docs/pricing
+    note: Snapshots draw from the workspace storage pool at $0.20 per GiB per month
+      from the first byte. That pool is shared by the workspace, so it is not a per-sandbox
+      rate; treated as possibly billable, never as free.
+  image_storage:
+    treatment: unbounded
+    source: https://luxor.ai/docs/pricing
+    note: A template build registers a private image backed by a snapshot, which draws
+      from the workspace storage pool. Treated as possibly billable, never as free.
+  volume_storage:
+    treatment: unbounded
+    source: https://luxor.ai/docs/pricing
+    note: Volumes draw from the workspace storage pool at $0.20 per GiB per month
+      from the first byte. Treated as possibly billable, never as free.
+  requests:
+    treatment: unbounded
+    source: https://luxor.ai/docs/pricing
+    note: No per-request charge is published. Not published; treated as possibly billable,
+      never as free.
+open_questions:
+- Whether Luxor exposes any per-session usage or cost record. None was found in the
+  control-plane API (decoded from the SDK's protobuf messages), the data plane or
+  the docs on 2026-11-24, so the cost of a session is unknown here; list prices are
+  never used to make one.
+- Whether vCPU, memory and disk are billed while a session is paused. The docs say
+  only that a paused session frees compute and that its preserved state counts against
+  the workspace storage quota.
+- Whether time spent in the CREATING state is billed.
+- When these rates took effect. The page carries no date, so effective_from is the
+  day it was read.

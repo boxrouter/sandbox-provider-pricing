@@ -129,7 +129,7 @@
       "items": { "type": "string", "minLength": 1 }
     },
     "coverage": {
-      "description": "Every billable charge of a managed sandbox, one entry per kind, each stated as `in_quote`, `not_billed` or `unbounded`. `reservation_quote` returns `bounded` only when every kind is stated and none of cpu, memory or disk is `unbounded`; a missing kind makes the quote `unknown`, and so does a version without this block. Kinds: cpu, memory, disk, creation, egress, snapshot_storage, image_storage, volume_storage, requests (per-request or per-use charges such as starts, proxies and drive reads).",
+      "description": "Every billable charge of a managed sandbox, one entry per kind, each stated as `in_quote`, `not_billed`, `excluded` or `unbounded`. `reservation_quote` returns `bounded` only when every kind is stated and none of cpu, memory or disk is `unbounded`. A missing kind makes the quote `unknown`, and so does a version without this block. Kinds: cpu, memory, disk, creation, egress, snapshot_storage, image_storage, volume_storage, requests (per-request or per-use charges such as starts, proxies and drive reads).",
       "type": "object",
       "additionalProperties": false,
       "properties": {
@@ -157,8 +157,10 @@
       "required": ["treatment", "source", "note"],
       "properties": {
         "treatment": {
-          "description": "`in_quote`: priced into a reservation quote (time-bounded, or the creation fee). `not_billed`: the provider does not bill it on managed sandboxes. `unbounded`: billable or possibly billable, but no ceiling follows from a size and a duration (egress, retained storage, request- or use-based); it is outside the quote and settled from the provider's own cost.",
-          "enum": ["in_quote", "not_billed", "unbounded"]
+          "description": "`in_quote`: priced into a reservation quote (time-bounded, or the creation fee). `not_billed`: the provider does not bill it on managed sandboxes. `excluded`: the provider bills this charge and BoxRouter pays it. It is not in the customer's quote, hold or bill, and the quote lists it under `excluded`. `unbounded`: billable or possibly billable, but no ceiling follows from a size and a duration (egress, retained storage, request- or use-based); it is outside the quote and settled from the provider's own cost. A client that reads a value it does not know treats the charge as not in the quote.",
+          "type": "string",
+          "enum": ["in_quote", "not_billed", "excluded", "unbounded"],
+          "x-boxrouter-open-enum": true
         },
         "source": {
           "description": "Where the treatment was read: a URL listed in `sources`, or a repo-relative path to committed evidence under `providers/`.",

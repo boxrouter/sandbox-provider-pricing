@@ -23,15 +23,15 @@
     "Credits and discounts"
   ],
   "revisit": {
-    "after": "2026-10-11T16:13:09.896781Z",
+    "after": "2026-10-11T16:05:09.896781Z",
     "until": "2026-10-18T16:03:09.896781Z",
     "interval_s": 3600,
-    "next_read_at": "2026-10-11T16:13:09.896781Z"
+    "next_read_at": "2026-10-11T16:05:09.896781Z"
   },
   "final": false,
   "versions": {
-    "package": "0.17.7",
-    "rules": 4,
+    "package": "0.19.3",
+    "rules": 5,
     "prices": "modal@2026-11-05-065702Z"
   },
   "steps": {

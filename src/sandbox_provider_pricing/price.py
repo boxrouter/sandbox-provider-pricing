@@ -56,7 +56,7 @@ def price(
     versions: Sequence[JsonObject] | None = None,
     ended_at: datetime | None = None,
 ) -> JsonObject:
-    """Price evidence; `ended_at` optionally anchors revisit scheduling only."""
+    """Price evidence; `ended_at` anchors scheduling and post-end report finality, never usage."""
     evidence = normalize_evidence(evidence)
     validate_evidence(evidence)
     provider = evidence["provider"]
@@ -73,7 +73,9 @@ def price(
         observation = latest_version(provider, pool)["effective_from"]
     with validated(evidence):
         # Only a rule that checks rates against a version reads the pool; the others take `**_`.
-        usage = rules(provider).billable(evidence, bill, as_of=observation, versions=pool)
+        usage = rules(provider).billable(
+            evidence, bill, as_of=observation, versions=pool, ended_at=schedule_end
+        )
     _start_usage(evidence, usage)
     started = (
         usage["low"]["started"].get("at")

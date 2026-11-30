@@ -50,6 +50,10 @@ rules:
     answer: machines.usage(id) returns machine_id, currency, cost_micro, complete, usage quantities and rates; the SDK calls cost_micro an estimate at current rates, not the invoiced settlement. Accept only complete USD records whose identity and rates match.
     sources: [https://pypi.org/project/boxd/0.2.22/, providers/boxd/evidence/2026-11-02-sdk.txt]
 checks:
+  - date: '2026-11-25'
+    title: When a finished sandbox's cost is first priced through Cloud
+    file: evidence/2026-11-25-time-to-priced.md
+    result: "5 of 5 sandboxes had a priced cost 1,386 to 1,387 s after the destroy call returned, read on the production revisit schedule; not final. A 2026-11-25 smoke found nothing through 3,300 s, so the check's bound derives from the declared 3,600 s ceiling."
   - date: '2026-11-22'
     title: When a finished sandbox's cost is first known
     file: evidence/2026-11-22-cost-first-known.md

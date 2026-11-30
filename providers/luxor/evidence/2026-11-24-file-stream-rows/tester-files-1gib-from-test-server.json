@@ -1,0 +1,188 @@
+{
+  "baseline": "not_run",
+  "check_digests": {
+    "contract.files_1gib_roundtrip": "sha256:04a29e4ce3b95fc90e57f724757f80acee3876b7a7ff2ee58fc33696fd5bb3af",
+    "files.stream.v1.read.1gib": "sha256:ac43ce45ace7a3e18a4a66368a7a4fe0dfb83795bf0b32ec34a66a73d98f8251",
+    "files.stream.v1.write.1gib": "sha256:8986e24ebeee6570e059a438ab95f0f9fb6a32e1a8ab51cc20312d829d73145e"
+  },
+  "clean": true,
+  "driver": {
+    "name": "ProviderDriver",
+    "version": "0.5.103"
+  },
+  "finished_at": "2026-11-24T05:45:07.251491+00:00",
+  "provider": "luxor",
+  "revision": "0000000000000000000000000000000000000000",
+  "run_id": "run-20261124T054507Z-e7d9",
+  "sdk_versions": {
+    "sandbox-provider-spec": "0.5.103"
+  },
+  "selected_tests": [
+    "contract.files_1gib_roundtrip",
+    "files.stream.v1.write.1gib",
+    "files.stream.v1.read.1gib"
+  ],
+  "spec": "sandbox-provider-spec/0.1",
+  "started_at": "2026-11-24T05:38:54.125085+00:00",
+  "subject": {
+    "discovery_digest": "sha256:4fb8e2f2a3c8980ce0b9d9ef0c77f823c1d61558f57370ec27cd7684cd175b7c",
+    "package": "sps-provider-luxor",
+    "package_digest": "sha256:1c61e765d8c6f62064a905a4906d90a67667af891685bfb090ef7e429c438ecd",
+    "version": "0.1.0"
+  },
+  "suite_digest": "sha256:e1c57e01c5400b1b7f2fd073b5a3514e8d9f2b19450aa56e982c4ebb7916e592",
+  "tests": [
+    {
+      "class": "default",
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 188998,
+      "id": "contract.files_1gib_roundtrip",
+      "proves": [],
+      "result": "passed",
+      "rules": [
+        "provider-api/files-whole-or-fail",
+        "provider-api/files-limit-floor"
+      ],
+      "steps": [
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "operation": {
+              "matches": true
+            },
+            "passed": {
+              "matches": true
+            },
+            "size": {
+              "matches": true
+            }
+          },
+          "operation": "fixture.file_stream",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "operation": {
+              "matches": true
+            },
+            "passed": {
+              "matches": true
+            },
+            "size": {
+              "matches": true
+            }
+          },
+          "operation": "fixture.file_stream",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 104036,
+      "id": "files.stream.v1.write.1gib",
+      "proves": [
+        {
+          "fact": "resources.file_stream_max_bytes",
+          "value": {
+            "write": {
+              "at_least": 1073741824
+            }
+          }
+        }
+      ],
+      "result": "passed",
+      "rules": [
+        "facts/file-stream-write"
+      ],
+      "steps": [
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "operation": {
+              "matches": true
+            },
+            "passed": {
+              "matches": true
+            },
+            "size": {
+              "matches": true
+            }
+          },
+          "operation": "fixture.file_stream",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        },
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 79312,
+      "id": "files.stream.v1.read.1gib",
+      "proves": [
+        {
+          "fact": "resources.file_stream_max_bytes",
+          "value": {
+            "read": {
+              "at_least": 1073741824
+            }
+          }
+        }
+      ],
+      "result": "passed",
+      "rules": [
+        "facts/file-stream-read"
+      ],
+      "steps": [
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "operation": {
+              "matches": true
+            },
+            "passed": {
+              "matches": true
+            },
+            "size": {
+              "matches": true
+            }
+          },
+          "operation": "fixture.file_stream",
+          "result": "passed"
+        }
+      ]
+    }
+  ]
+}

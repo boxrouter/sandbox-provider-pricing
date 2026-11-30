@@ -31,6 +31,9 @@ from sandbox_provider_pricing.usage import (
 )
 
 SOURCE = "Modal Workspace.billing.report"
+#: How long after the end an App report's hourly rows are settled (seen 59 to 315 s). The revisit
+#: delay is shorter since a sandbox's cost comes from its own statistics.
+APP_ROWS_SETTLE_S = 600
 PREPARATION_OUTCOMES = ("succeeded", "failed", "cancelled", "unknown")
 _SHA256 = re.compile(r"[0-9a-f]{64}")
 
@@ -293,7 +296,7 @@ def _settled_span(
     after_s = revisit.get("after_s")
     if not isinstance(after_s, int) or isinstance(after_s, bool) or after_s < 0:
         raise ValueError("Modal revisit.after_s must be a non-negative integer")
-    if (read_at - ended).total_seconds() < after_s:
+    if (read_at - ended).total_seconds() < max(after_s, APP_ROWS_SETTLE_S):
         return None
     return started, ended
 

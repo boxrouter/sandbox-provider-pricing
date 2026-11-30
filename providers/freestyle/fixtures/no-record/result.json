@@ -28,9 +28,9 @@
   },
   "final": false,
   "versions": {
-    "package": "0.17.19",
+    "package": "0.18.0",
     "rules": 1,
-    "prices": "freestyle@2026-11-23"
+    "prices": "freestyle@2026-11-26"
   },
   "steps": {
     "evidence": {
@@ -213,7 +213,7 @@
           "Taxes and the $1 card verification, which is refunded.",
           "Credits and discounts"
         ],
-        "price_version": "freestyle@2026-11-23",
+        "price_version": "freestyle@2026-11-26",
         "as_of": "2026-11-23T08:49:42.922000Z"
       },
       "high": {
@@ -234,7 +234,7 @@
           "Taxes and the $1 card verification, which is refunded.",
           "Credits and discounts"
         ],
-        "price_version": "freestyle@2026-11-23",
+        "price_version": "freestyle@2026-11-26",
         "as_of": "2026-11-23T08:49:42.922000Z"
       }
     }

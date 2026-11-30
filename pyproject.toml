@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "sandbox-provider-pricing"
-version = "0.17.22"
+version = "0.19.8"
 description = "Provider list prices: the price-version format, the scraper and the cost calculator"
 readme = "README.md"
 license = "Apache-2.0"
@@ -32,7 +32,7 @@ dev = [
     "uv==0.13.4",
     "mypy==2.3.1",
     "pyright==1.1.414",
-    "pylint==4.0.8",
+    "pylint==4.1.4",
     "ruff==0.16.7",
     "pytest==9.1.1",
     "pytest-mock==3.15.1",
@@ -54,6 +54,16 @@ packages = ["src/sandbox_provider_pricing"]
 
 [tool.uv]
 find-links = ["wheels"]
+# Cloud installs this package as a built wheel (`editable = false`), which uv rebuilds only when a
+# cache key changes. A change no longer edits the version line here (Cloud AGENTS.md, "Change
+# entries, not version bumps"), so the shipped files are keys too.
+cache-keys = [
+    { file = "pyproject.toml" },
+    { file = "src/**/*" },
+    { file = "schemas/**/*" },
+    { file = "providers/**/*" },
+    { file = "METHOD.md" },
+]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

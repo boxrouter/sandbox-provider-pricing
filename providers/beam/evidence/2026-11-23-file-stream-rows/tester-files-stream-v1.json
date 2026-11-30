@@ -1,0 +1,306 @@
+{
+  "baseline": "not_run",
+  "check_digests": {
+    "files.stream.v1.read.1gib": "sha256:1a054548d63c462ce820783f91d7148efa33061ae0de3772a2c077937b42874d",
+    "files.stream.v1.read.5gib": "sha256:e0d471959321856e8d6ea936fc81f580fdfa56961445aab455797bd7c015beb0",
+    "files.stream.v1.read.64mib": "sha256:1bdb41cda59ee5ea12157e31af923cbfdd031fce31f641273699df27f778b1b1",
+    "files.stream.v1.write.1gib": "sha256:ac5b74a76be578c33812a6d852c2150d363578a9fa3e8d1fc88be4695299b943",
+    "files.stream.v1.write.5gib": "sha256:ff243a172ce9df8a1ba24d7654bbfa451ef4b3fb2d4dd3ac014887564ed3eb03",
+    "files.stream.v1.write.64mib": "sha256:1b6d2e72409bf18f3bb565aaa76763821d67cf8ee61bfa89d6e2e58239d50927"
+  },
+  "clean": true,
+  "driver": {
+    "name": "ProviderDriver",
+    "version": "0.5.92"
+  },
+  "finished_at": "2026-11-23T21:46:47.537220+00:00",
+  "provider": "beam",
+  "revision": "15be57b94c0d5fe4a8d6397bc1f79ffe5ad1446c",
+  "run_id": "run-20261123T214647Z-039a",
+  "sdk_versions": {
+    "sandbox-provider-spec": "0.5.92"
+  },
+  "selected_tests": [
+    "files.stream.v1.write.64mib",
+    "files.stream.v1.write.1gib",
+    "files.stream.v1.write.5gib",
+    "files.stream.v1.read.64mib",
+    "files.stream.v1.read.1gib",
+    "files.stream.v1.read.5gib"
+  ],
+  "spec": "sandbox-provider-spec/0.1",
+  "started_at": "2026-11-23T21:22:27.620909+00:00",
+  "subject": {
+    "discovery_digest": "sha256:db100eafaa66cb28685caf18768f93fd5091f83d376645fa3cfa4c324c67ec90",
+    "package": "sps-provider-beam",
+    "package_digest": "sha256:5bb84af6f0494ca32f79a3fdb5715d9aa308ef6bedfeb05713351fbfdf818425",
+    "version": "0.1.4"
+  },
+  "suite_digest": "sha256:398a92404fe78496fece98294c7e30f1a60b22a81e76f1445d7856230a82f026",
+  "tests": [
+    {
+      "class": "default",
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 25905,
+      "id": "files.stream.v1.write.64mib",
+      "proves": [
+        {
+          "fact": "resources.file_stream_max_bytes",
+          "value": {
+            "write": {
+              "at_least": 67108864
+            }
+          }
+        }
+      ],
+      "result": "passed",
+      "rules": [
+        "facts/file-stream-write"
+      ],
+      "steps": [
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "operation": {
+              "matches": true
+            },
+            "passed": {
+              "matches": true
+            },
+            "size": {
+              "matches": true
+            }
+          },
+          "operation": "fixture.file_stream",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 328979,
+      "id": "files.stream.v1.write.1gib",
+      "proves": [
+        {
+          "fact": "resources.file_stream_max_bytes",
+          "value": {
+            "write": {
+              "at_least": 1073741824
+            }
+          }
+        }
+      ],
+      "result": "passed",
+      "rules": [
+        "facts/file-stream-write"
+      ],
+      "steps": [
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "operation": {
+              "matches": true
+            },
+            "passed": {
+              "matches": true
+            },
+            "size": {
+              "matches": true
+            }
+          },
+          "operation": "fixture.file_stream",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 989,
+      "id": "files.stream.v1.write.5gib",
+      "proves": [
+        {
+          "fact": "resources.file_stream_max_bytes",
+          "value": {
+            "write": {
+              "at_least": 5368709120
+            }
+          }
+        }
+      ],
+      "reason": "too_large",
+      "result": "error",
+      "rules": [
+        "facts/file-stream-write"
+      ],
+      "steps": [
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "operation": "fixture.file_stream",
+          "reason": "too_large",
+          "result": "error"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 10387,
+      "id": "files.stream.v1.read.64mib",
+      "proves": [
+        {
+          "fact": "resources.file_stream_max_bytes",
+          "value": {
+            "read": {
+              "at_least": 67108864
+            }
+          }
+        }
+      ],
+      "result": "passed",
+      "rules": [
+        "facts/file-stream-read"
+      ],
+      "steps": [
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "operation": {
+              "matches": true
+            },
+            "passed": {
+              "matches": true
+            },
+            "size": {
+              "matches": true
+            }
+          },
+          "operation": "fixture.file_stream",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 163488,
+      "id": "files.stream.v1.read.1gib",
+      "proves": [
+        {
+          "fact": "resources.file_stream_max_bytes",
+          "value": {
+            "read": {
+              "at_least": 1073741824
+            }
+          }
+        }
+      ],
+      "result": "passed",
+      "rules": [
+        "facts/file-stream-read"
+      ],
+      "steps": [
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "observations": {
+            "operation": {
+              "matches": true
+            },
+            "passed": {
+              "matches": true
+            },
+            "size": {
+              "matches": true
+            }
+          },
+          "operation": "fixture.file_stream",
+          "result": "passed"
+        }
+      ]
+    },
+    {
+      "class": "default",
+      "cleanup": [
+        {
+          "kind": "sandbox",
+          "result": "deleted"
+        }
+      ],
+      "duration_ms": 929090,
+      "id": "files.stream.v1.read.5gib",
+      "proves": [
+        {
+          "fact": "resources.file_stream_max_bytes",
+          "value": {
+            "read": {
+              "at_least": 5368709120
+            }
+          }
+        }
+      ],
+      "reason": "provider_error",
+      "result": "error",
+      "rules": [
+        "facts/file-stream-read"
+      ],
+      "steps": [
+        {
+          "observations": {},
+          "operation": "create",
+          "result": "passed"
+        },
+        {
+          "operation": "fixture.file_stream",
+          "reason": "provider_error",
+          "result": "error"
+        }
+      ]
+    }
+  ]
+}

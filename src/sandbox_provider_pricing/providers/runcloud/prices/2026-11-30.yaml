@@ -1,0 +1,34 @@
+# yaml-language-server: $schema=../../../../../schemas/price-version.schema.json
+provider: runcloud
+version: runcloud@2026-11-30
+effective_from: '2026-11-30T06:21:29Z'
+retrieved_at: '2026-11-30T06:21:29Z'
+discovery_digest: sha256:886082b857f56df598db15a27d417a4311a4d2b4b6dce5ff232b427e81b40951
+sources:
+- url: https://github.com/boxrouter/sandbox-provider-adapters/releases/download/v0.1.25/sps_provider_runcloud-0.1.0-py3-none-any.whl#discovery
+  quote: '{"basis":"max_allocated_used","item":"cpu","price_usd":"0.00000246","unit":"vcpu_second"}'
+- url: https://github.com/boxrouter/sandbox-provider-adapters/releases/download/v0.1.25/sps_provider_runcloud-0.1.0-py3-none-any.whl#discovery
+  quote: '{"basis":"allocated","item":"memory","price_usd":"0.00000083175","unit":"gib_second"}'
+classes:
+- name: default
+  default: true
+  rates:
+    cpu:
+      usd: '0.00000246'
+      per: vcpu-second
+    memory:
+      usd: '0.00000083175'
+      per: gib-second
+  meter:
+    cpu:
+      basis: larger_of_request_and_use
+      billed_states:
+      - running
+    memory:
+      basis: allocated
+      billed_states:
+      - running
+exclusions: []
+open_questions:
+- Billing of cpu in states other than running is not declared (class default).
+- Billing of memory in states other than running is not declared (class default).

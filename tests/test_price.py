@@ -54,12 +54,15 @@ def test_fixture_parity_and_result_schema() -> None:
         assert not list(RESULT_VALIDATOR.iter_errors(result))
     expected = {
         "agent37": 3,
+        "archil": 1,
         "blaxel": 5,
         "boat": 1,
         "boxd": 1,
         "daytona": 5,
         "e2b": 3,
         "freestyle": 1,
+        "luxor": 1,
+        "maritime": 1,
         "modal": 2,
         "sail": 1,
         "superserve": 6,

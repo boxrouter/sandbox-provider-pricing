@@ -91,6 +91,12 @@ shapes:
     checked: '2026-11-23'
     quote: "| Max vCPUs per VM | 4 | 8 | 32 |"
     note: "Per-VM maximums by plan: Free 4 vCPU and 8 GiB, Hobby 8 vCPU and 16 GiB, Pro 32 vCPU and 64 GiB. The page names a 1 vCPU, 128 MiB size as the smallest."
+  small:
+  - cpu: 2
+    memory_mib: 4096
+    source: https://www.freestyle.sh/docs/vms/base-snapshots
+    checked: '2026-11-26'
+    quote: "| `freestyle/ubuntu-sm` | Ubuntu 24.04 LTS | 2 | 4 GiB | 16 GB |"
 price_sheet:
   active_time_priced: {value: false, source_url: https://www.freestyle.sh/docs/vms/pricing-and-limits}
   benchmark_region: {value: null, source_url: https://www.freestyle.sh/docs/vms/pricing-and-limits}

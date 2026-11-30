@@ -15,6 +15,7 @@ from jsonschema import Draft202012Validator, FormatChecker
 
 from sandbox_provider_pricing.providers import billing, provider_ids
 from sandbox_provider_pricing.versions import (
+    find_class,
     latest_version,
     price_version,
     priced_provider_ids,
@@ -119,6 +120,7 @@ def test_billing_rules_do_not_expose_call_clock_boundaries() -> None:
     # excerpts of its pages that state its shapes.
     expected = {
         "agent37": (1, True),
+        "archil": (1, True),
         "beam": (1, True),
         "blaxel": (2, True),
         "boat": (1, True),
@@ -126,14 +128,19 @@ def test_billing_rules_do_not_expose_call_clock_boundaries() -> None:
         "daytona": (2, True),
         "e2b": (2, True),
         "freestyle": (1, True),
-        "modal": (4, True),
+        "luxor": (1, True),
+        "maritime": (1, True),
+        "modal": (5, True),
         "sail": (1, True),
         "superserve": (2, True),
         "vercel": (2, True),
     }
     for provider in provider_ids():
-        # A provider scaffolded before its first measurement is rules_version 1, no evidence.
-        rules_version, has_evidence = expected.get(provider, (1, False))
+        # A provider scaffolded before its first measurement is rules_version 1, no evidence; one
+        # priced from discovery keeps the excerpt of its discovery document that states its shapes.
+        rules_version, has_evidence = expected.get(
+            provider, (1, billing(provider).get("prices") == "discovery")
+        )
         assert "boundary" not in billing(provider)
         assert billing(provider)["rules_version"] == rules_version
         evidence = ROOT / "providers" / provider / "evidence"
@@ -230,3 +237,18 @@ def test_current_price_versions_carry_no_internal_notes() -> None:
     for provider in sorted({version["provider"] for version in seed_versions()}):
         text = json.dumps(latest_version(provider)).lower()
         assert [note for note in INTERNAL_NOTES if note in text] == [], provider
+
+
+def test_freestyle_small_class_keeps_historical_rates_available() -> None:
+    versions = seed_versions()
+    old = price_version("freestyle", "2026-11-23T08:49:09Z", versions)
+    current = latest_version("freestyle", versions)
+    assert old is not None and old["version"] == "freestyle@2026-11-26"
+    previous = next(v for v in versions if v["version"] == "freestyle@2026-11-23")
+    old_class = find_class(old, "default")
+    previous_class = find_class(previous, "default")
+    assert old_class is not None and previous_class is not None
+    assert old_class["rates"] == previous_class["rates"]
+    assert current is not None and current["version"] == "freestyle@2026-11-26"
+    assert find_class(current, "small") == find_class(current, "default")
+    assert find_class(current, None) == find_class(current, "default")

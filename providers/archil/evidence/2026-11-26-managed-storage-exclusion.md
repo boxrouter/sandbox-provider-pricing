@@ -1,0 +1,3 @@
+# Archil managed storage exclusion
+
+Archil's [billing page](https://docs.archil.com/administration/billing) lists active and archive storage as separate charges, and its [sandbox API reference](https://docs.archil.com/api-reference/sandboxes/create-sandbox) says each sandbox has an internal persistent Archil disk as its root filesystem. The founder's 2026-11-25 Credits decision is to charge customers for reported CPU and memory only, have BoxRouter pay Archil's root-disk storage charge, and accept the uncapped storage exposure. This applies to storage only; it does not change the treatment of compute or other charges.

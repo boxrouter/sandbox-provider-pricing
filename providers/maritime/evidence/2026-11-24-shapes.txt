@@ -1,0 +1,34 @@
+Provider pages read for the shapes the provider sells. Retrieved: 2026-11-24.
+Each page's excerpts below are the figures as a page fetch returned them; the shapes
+in billing.yaml quote these lines.
+
+Source: https://maritime.sh/docs/billing.md
+Verbatim excerpts:
+
+Virtual machines and swarm virtual machines take any size from 1 to 16 vCPU, 1 to 64 GB of memory and 5 to 500 GB of disk; disk is included. A virtual machine is billed at the rates above. A swarm virtual machine runs at exactly its run's requested vCPU and memory, on the rented swarm server. The four presets, at list price per hour running:
+
+| Size | vCPU | Memory | Disk | Per hour |
+| --- | --- | --- | --- | --- |
+| **small (default)** | 2 | 4 GB | 12 GB | $0.022 |
+| **medium** | 4 | 8 GB | 50 GB | $0.044 |
+| **large** | 8 | 16 GB | 125 GB | $0.088 |
+| **xlarge** | 16 | 32 GB | 250 GB | $0.176 |
+
+Source: https://maritime.sh/docs/billing.md
+Verbatim excerpts:
+
+- Virtual machines and computers are billed per second at their hourly rate while awake, with no minimum.
+  Asleep, they are billed only for their disk, per GB-month. An agent box is billed per second at
+  its monthly rate, awake or asleep.
+
+- During the trial, 2 machines can be awake at once, a virtual machine has at most 4 vCPU, and a virtual machine is
+  paused after 2 hours of running. A resume gives it another 2 hours. Starting your plan lifts these
+
+Source: https://maritime.sh/pricing
+Verbatim excerpts:
+
+Virtual machine $0.0055 per vCPU-hour + $0.00275 per GB-hour Per second,
+no minimum
+
+Asleep Only if you set it to pause when idle; by default an idle virtual
+machine ends and its disk is deleted $0.08 per GB-month of disk

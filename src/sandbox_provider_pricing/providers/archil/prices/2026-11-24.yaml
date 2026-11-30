@@ -1,0 +1,45 @@
+# yaml-language-server: $schema=../../../../../schemas/price-version.schema.json
+provider: archil
+version: archil@2026-11-24
+effective_from: '2026-11-24T00:00:00Z'
+retrieved_at: '2026-11-24T00:00:00Z'
+sources:
+- url: https://docs.archil.com/administration/billing
+  quote: Sandbox CPU | $0.055 / vCPU-hour
+- url: https://docs.archil.com/administration/billing
+  quote: Sandbox memory | $0.020 / GiB-hour
+- url: https://docs.archil.com/administration/billing
+  quote: Enterprise pricing is custom
+- url: https://docs.archil.com/administration/billing
+  quote: Compute is metered on the vCPUs and memory a running sandbox is allocated
+- url: https://docs.archil.com/administration/billing
+  quote: Stopping or pausing a sandbox stops compute charges
+classes:
+- name: default
+  default: true
+  rates:
+    cpu:
+      usd: '0.055'
+      per: vcpu-hour
+    memory:
+      usd: '0.020'
+      per: gib-hour
+  meter:
+    cpu:
+      basis: allocated
+      billed_states:
+      - running
+    memory:
+      basis: allocated
+      billed_states:
+      - running
+exclusions:
+- These rates apply to Developer and Team accounts only; Enterprise pricing is custom.
+- Monthly plan minimums, credits, and Enterprise custom usage rates are not included.
+- Archil disk storage, data transfer and any external volume charges are not included
+  in the sandbox compute usage endpoint.
+open_questions:
+- The Enterprise account's negotiated rates are not public; use the provider-reported
+  per-sandbox usage cost for BYOK.
+- The published pricing page does not state disk storage rates for a sandbox root
+  filesystem separately from the documented compute usage endpoint.

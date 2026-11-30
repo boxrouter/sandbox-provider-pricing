@@ -1,0 +1,124 @@
+{
+  "provider": "luxor",
+  "sandbox_id": "luxor-session-redacted",
+  "sandbox_made": {
+    "value": true,
+    "source": "recorded",
+    "how": "the create succeeded"
+  },
+  "requested": {
+    "cpu": 2,
+    "memory_mib": 4096,
+    "region": null,
+    "options": {}
+  },
+  "calls": [
+    {
+      "name": "create",
+      "sent_at": {
+        "value": "2026-11-25T09:07:11.920Z",
+        "source": "recorded",
+        "how": "Luxor startedAt on the cost lines; the probe kept no create request times"
+      },
+      "returned_at": {
+        "value": "2026-11-25T09:07:11.141Z",
+        "source": "recorded",
+        "how": "the create call returned (waitReady)"
+      },
+      "outcome": "returned"
+    },
+    {
+      "name": "destroy",
+      "sent_at": {
+        "value": "2026-11-25T09:07:36.141Z",
+        "source": "recorded",
+        "how": "the TerminateSession request was sent"
+      },
+      "returned_at": {
+        "value": "2026-11-25T09:07:36.311Z",
+        "source": "recorded",
+        "how": "the TerminateSession request returned"
+      },
+      "outcome": "returned"
+    }
+  ],
+  "provider_times": [
+    {
+      "kind": "started",
+      "at": {
+        "value": "2026-11-25T09:07:11Z",
+        "source": "provider",
+        "how": "Luxor's GetSessionCost line startedAt (whole seconds)."
+      },
+      "field": "Luxor lines[].startedAt"
+    },
+    {
+      "kind": "ended",
+      "at": {
+        "value": "2026-11-25T09:07:37Z",
+        "source": "provider",
+        "how": "Luxor's GetSessionCost line endedAt (whole seconds)."
+      },
+      "field": "Luxor lines[].endedAt"
+    }
+  ],
+  "last_seen_alive": null,
+  "noticed_gone": null,
+  "provider_records": [],
+  "measured": {},
+  "provider_reports": {
+    "read_times": {
+      "cost": "2026-11-25T09:08:56.451Z"
+    },
+    "read_at": "2026-11-25T09:08:56.451Z",
+    "cost": {
+      "status": "available",
+      "reason": null,
+      "final": true,
+      "readings": [
+        {
+          "amount": "0.00115",
+          "currency": "USD",
+          "meter": "machine",
+          "interval_start": "2026-11-25T09:07:11Z",
+          "interval_end": "2026-11-25T09:07:37Z",
+          "scope": "sandbox",
+          "source": "reported"
+        }
+      ],
+      "records": [
+        {
+          "source": "Luxor GetSessionCost",
+          "read_at": "2026-11-25T09:08:56.451Z",
+          "body": {
+            "cost": {
+              "sessionId": "luxor-session-redacted",
+              "status": "SESSION_COST_STATUS_FINAL",
+              "totalUsd": "0.00115",
+              "lines": [
+                {
+                  "item": "SESSION_COST_ITEM_CPU",
+                  "quantity": "50",
+                  "unit": "SESSION_COST_UNIT_VCPU_SECOND",
+                  "amountUsd": "0.0007",
+                  "startedAt": "2026-11-25T09:07:11.920405Z",
+                  "endedAt": "2026-11-25T09:07:37.412272Z"
+                },
+                {
+                  "item": "SESSION_COST_ITEM_MEMORY",
+                  "quantity": "100",
+                  "unit": "SESSION_COST_UNIT_GIB_SECOND",
+                  "amountUsd": "0.00045",
+                  "startedAt": "2026-11-25T09:07:11.920405Z",
+                  "endedAt": "2026-11-25T09:07:37.412272Z"
+                }
+              ],
+              "asOf": "2026-11-25T09:08:12.143024Z",
+              "billedRunningSeconds": "25"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

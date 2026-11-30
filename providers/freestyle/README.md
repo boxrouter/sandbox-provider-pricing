@@ -14,7 +14,7 @@ What would improve it: A per-VM cost or usage API from Freestyle, which its CEO 
 
 ## Rates
 
-From [`freestyle@2026-11-23`](../../src/sandbox_provider_pricing/providers/freestyle/prices/2026-11-23.yaml), in effect from 2026-11-23, default class `default`.
+From [`freestyle@2026-11-26`](../../src/sandbox_provider_pricing/providers/freestyle/prices/2026-11-26.yaml), in effect from 2026-11-23, default class `default`.
 
 | Meter | Rate | Billed on | Billed while |
 | --- | --- | --- | --- |
@@ -56,7 +56,8 @@ From [`freestyle@2026-11-23`](../../src/sandbox_provider_pricing/providers/frees
 
 ## Price versions
 
-- [`freestyle@2026-11-23`](../../src/sandbox_provider_pricing/providers/freestyle/prices/2026-11-23.yaml): from 2026-11-23, read 2026-11-23, in effect now.
+- [`freestyle@2026-11-26`](../../src/sandbox_provider_pricing/providers/freestyle/prices/2026-11-26.yaml): from 2026-11-23, read 2026-11-26, in effect now.
+- [`freestyle@2026-11-23`](../../src/sandbox_provider_pricing/providers/freestyle/prices/2026-11-23.yaml): from 2026-11-23, read 2026-11-23, replaced by `freestyle@2026-11-26`.
 
 This page is generated from [billing.yaml](../../src/sandbox_provider_pricing/providers/freestyle/billing.yaml) and the price versions by `make docs`. Edit those, not this file.
 

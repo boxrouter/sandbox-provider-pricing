@@ -10,6 +10,7 @@ from typing import Any, cast
 import pytest
 
 from sandbox_provider_pricing import reservation_quote
+from sandbox_provider_pricing.providers import billing
 from sandbox_provider_pricing.reservation import COVERAGE_KINDS
 from sandbox_provider_pricing.versions import latest_version, seed_versions
 
@@ -122,6 +123,7 @@ SIZE = {"cpu": 2, "memory_mib": 4096, "disk_mib": 10240}
 # What each provider's current coverage implies for a 2 vCPU, 4 GiB, 10 GiB sandbox.
 EXPECTED_STATUS = {
     "agent37": "bounded",
+    "archil": "bounded",  # BoxRouter absorbs the provider-billed root-disk storage by decision
     "beam": "unbounded",  # storage is not billed yet, but Beam plans to charge it with no allowance
     "blaxel": "bounded",  # the writable filesystem is in billed RAM
     "boat": "bounded",
@@ -129,6 +131,8 @@ EXPECTED_STATUS = {
     "daytona": "bounded",
     "e2b": "bounded",
     "freestyle": "bounded",
+    "luxor": "bounded",  # cpu, memory and disk (5 GiB free) are in the quote
+    "maritime": "bounded",
     "modal": "unbounded",  # CPU, memory and disk are charged on request or use
     "sail": "bounded",  # cpu, memory, disk in the quote: an upper bound, Sail bills use
     "superserve": "bounded",  # storage is not billed for sandboxes BoxRouter never keeps paused
@@ -143,8 +147,26 @@ def test_each_providers_current_coverage_gives_its_status(provider: str) -> None
     assert (quote["ceiling_usd"] is not None) == (quote["status"] == "bounded")
 
 
+def test_archil_reservation_quotes_compute_and_excludes_absorbed_storage() -> None:
+    version = latest_version("archil")
+    quote = reservation_quote(version, SIZE, 3600)
+    assert (quote["status"], quote["ceiling_usd"]) == ("bounded", "0.19")
+    assert version["coverage"]["disk"]["treatment"] == "excluded"
+    assert any(
+        line.startswith("disk: Archil bills active and archive storage")
+        for line in quote["excluded"]
+    )
+
+
 def test_every_provider_is_expected() -> None:
-    assert {version["provider"] for version in seed_versions()} == set(EXPECTED_STATUS)
+    # A provider priced from its discovery document (`prices: discovery`, a registered provider)
+    # takes the status its generated coverage gives; every hand-priced provider is listed above.
+    hand_priced = {
+        version["provider"]
+        for version in seed_versions()
+        if billing(version["provider"]).get("prices") != "discovery"
+    }
+    assert hand_priced == set(EXPECTED_STATUS)
 
 
 def test_an_uncovered_charge_makes_the_quote_unknown() -> None:
@@ -181,6 +203,11 @@ def test_coverage_that_contradicts_the_rate_card_is_unknown() -> None:
     priced = deepcopy(latest_version("vercel"))
     priced["coverage"]["egress"] = _entry("in_quote")  # a quote does not price egress
     assert reservation_quote(priced, SIZE, 3600)["status"] == "unknown"
+    excluded_cpu = deepcopy(latest_version("vercel"))
+    excluded_cpu["coverage"]["cpu"] = _entry("excluded")  # the class would include it in the quote
+    excluded = reservation_quote(excluded_cpu, SIZE, 3600)
+    assert excluded["status"] == "unknown"
+    assert any("cpu: the class would price it" in reason for reason in excluded["held_back_by"])
     hidden = deepcopy(latest_version("vercel"))
     hidden["coverage"]["creation"] = _entry("unbounded")  # the quote would price creation
     assert reservation_quote(hidden, SIZE, 3600)["status"] == "unknown"
