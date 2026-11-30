@@ -214,6 +214,28 @@ def test_e2b_prices_cpu_and_memory_seconds_at_the_sheet_rates() -> None:
     }
 
 
+def test_e2b_one_run_states_its_billed_seconds_from_its_own_start() -> None:
+    """With no lifecycle time read from E2B, the run's cost line states the start and seconds."""
+    run = ("2026-10-11T16:03:30.250Z", "2026-10-11T16:03:55.958Z")
+    lines = [
+        _line("usage", "cpu", *run, quantity="51.416", unit="vcpu_second"),
+        _line("usage", "memory", *run, quantity="12.854", unit="gib_second"),
+    ]
+    evidence = _fixture("e2b")
+    evidence["provider_times"] = []
+    evidence["calls"][-1]["sent_at"]["value"] = "2026-10-11T16:03:55.800Z"
+    evidence["calls"][-1]["returned_at"]["value"] = "2026-10-11T16:03:56Z"
+    result = price(_with_lines(evidence, lines, "2026-10-11T16:04:30Z"))
+    assert result["total"] == {"low": "0.000777667", "high": "0.000777667"}
+    usage = result["steps"]["usage"]["high"]
+    assert [(item["state"], item["seconds"]) for item in usage["intervals"]] == [
+        ("running", 25.708)
+    ]
+    start = result["steps"]["sandbox_start"]
+    assert (start["value"], start["source"]) == (usage["started"]["at"], "provider")
+    assert start["value"] == "2026-10-11T16:03:30.250000Z"
+
+
 def test_e2b_a_pause_longer_than_a_minute_leaves_no_cost_unpriced() -> None:
     """Usage lines are the active runs: the minutes the sandbox sat paused between them are not
     a gap in the cost."""
