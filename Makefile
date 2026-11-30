@@ -1,5 +1,5 @@
 .PHONY: check format lint docs price-sheet cost-method release-assets update-fixtures release-digests new-provider
-UV := $(abspath .venv/bin/uv)
+UV := uv
 
 new-provider:
 	$(UV) run --locked python scripts/new_provider.py $(NAME)
