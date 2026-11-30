@@ -33,7 +33,7 @@ From [`e2b@2026-10-31-015029Z`](../../src/sandbox_provider_pricing/providers/e2b
 | Image pull | Not stated. A cold large image's created event came 9.7 s after create was sent, inside the create call; we did not isolate an image-load charge. [^1][^3][^6] |
 | Billed separately | None published: no creation fee, no paused-state or template storage charge. Network is not mentioned on the pricing or billing pages. [^1][^3] |
 | Left out | Plan fees (Pro $150 per month, concurrency add-ons, Enterprise minimum), the one-time $100 Hobby credit and taxes. Plans cap vCPU and memory (8 each), and runtime (1 hour Hobby, 24 hours Pro). [^1][^3] |
-| Per-sandbox data | No cost. Killed and paused events, from the events API or webhooks, carry the allocated vCPUs, memory and runtime. The console's usage tab shows totals only. The first killed event arrived within 15 s. Running time comes from event timestamps, not execution_time, which can under-report after a snapshot. [^2][^7][^8][^9] |
+| Per-sandbox data | No cost. Killed and paused events, from the events API or webhooks, carry the allocated vCPUs, memory and runtime. The console's usage tab shows totals only. The first killed event arrived within 15 s. A cost report is priced from execution_time and raw events from their timestamps; the two agreed to within 1 ms on one sandbox. [^2][^7][^8][^9][^10][^11] |
 
 ## Not known yet
 
@@ -56,6 +56,7 @@ From [`e2b@2026-10-31-015029Z`](../../src/sandbox_provider_pricing/providers/e2b
 
 ## Our measurements
 
+- 2026-11-30: [execution_time against E2B's lifecycle event timestamps](evidence/2026-11-30-execution-time-against-events.md). On one sandbox, execution_time was within 1 ms of the time between the run's two events, across a pause, a resume and a snapshot; it did not compare against a billed figure.
 - 2026-11-22: [When a finished sandbox's cost is first known](evidence/2026-11-22-cost-first-known.md). 6 of 6 sandboxes had a known cost 31 to 115 s after the destroy call returned (median 93 s). No figure changed while it was watched after that.
 - 2026-10-11: [Billing boundary against E2B lifecycle events](evidence/2026-10-11-billing-boundary.md). On five sandboxes the created and killed events fell inside the matching create and destroy calls, including a cold large image; it did not compare against a billed figure or test pause.
 
@@ -77,4 +78,6 @@ This page is generated from [billing.yaml](../../src/sandbox_provider_pricing/pr
 [^6]: [2026-10-11-billing-boundary.md](evidence/2026-10-11-billing-boundary.md#results)
 [^7]: [docs.e2b.dev/sandbox/lifecycle-events-api](https://docs.e2b.dev/sandbox/lifecycle-events-api)
 [^8]: [docs.e2b.dev/sandbox/lifecycle-events-webhooks](https://docs.e2b.dev/sandbox/lifecycle-events-webhooks)
-[^9]: [2026-10-11-billing-boundary.md](evidence/2026-10-11-billing-boundary.md#event-latency)
+[^9]: [docs.e2b.dev/changelog](https://docs.e2b.dev/changelog)
+[^10]: [2026-10-11-billing-boundary.md](evidence/2026-10-11-billing-boundary.md#event-latency)
+[^11]: [2026-11-30-execution-time-against-events.md](evidence/2026-11-30-execution-time-against-events.md#verdict)

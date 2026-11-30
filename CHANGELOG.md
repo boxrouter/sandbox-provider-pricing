@@ -4,6 +4,17 @@ All notable changes to this package are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and [RELEASE.md](RELEASE.md) says how
 releases are made.
 
+## 0.19.10 — 2026-11-30
+
+- E2B: the billing record and docs say which figure each input is priced from (`execution_time` for a cost
+  report, event timestamps for raw events), with the measurement that the two agree. The claim that
+  `execution_time` under-reports after a snapshot is removed. No rule or price changes.
+
+## 0.19.9 — 2026-11-30
+
+- E2B: when a sandbox's metered quantities cover one run, the usage states that run: its start and its
+  billed seconds, from the period of the cost lines. No price and no total changes.
+
 ## 0.19.8 — 2026-11-30
 
 - Evidence files: internal file paths are removed from five measurement records, so the public mirror

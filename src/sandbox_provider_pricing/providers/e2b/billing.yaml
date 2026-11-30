@@ -67,10 +67,14 @@ rules:
     answer: >-
       No cost. Killed and paused events, from the events API or webhooks, carry the allocated
       vCPUs, memory and runtime. The console's usage tab shows totals only. The first killed
-      event arrived within 15 s. Running time comes from event timestamps, not execution_time,
-      which can under-report after a snapshot.
-    sources: [https://docs.e2b.dev/sandbox/lifecycle-events-api, https://docs.e2b.dev/sandbox/lifecycle-events-webhooks, https://docs.e2b.dev/faq/calculate-sandbox-price, providers/e2b/evidence/2026-10-11-billing-boundary.md#event-latency]
+      event arrived within 15 s. A cost report is priced from execution_time and raw events from
+      their timestamps; the two agreed to within 1 ms on one sandbox.
+    sources: [https://docs.e2b.dev/sandbox/lifecycle-events-api, https://docs.e2b.dev/sandbox/lifecycle-events-webhooks, https://docs.e2b.dev/faq/calculate-sandbox-price, https://docs.e2b.dev/changelog, providers/e2b/evidence/2026-10-11-billing-boundary.md#event-latency, providers/e2b/evidence/2026-11-30-execution-time-against-events.md#verdict]
 checks:
+  - date: '2026-11-30'
+    title: execution_time against E2B's lifecycle event timestamps
+    file: evidence/2026-11-30-execution-time-against-events.md
+    result: "On one sandbox, execution_time was within 1 ms of the time between the run's two events, across a pause, a resume and a snapshot; it did not compare against a billed figure."
   - date: '2026-11-22'
     title: When a finished sandbox's cost is first known
     file: evidence/2026-11-22-cost-first-known.md

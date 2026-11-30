@@ -14,7 +14,13 @@ from sandbox_provider_pricing.evidence import (
     validate_derived,
     validated,
 )
-from sandbox_provider_pricing.types import BillableUsage, Document, Evidence, JsonObject
+from sandbox_provider_pricing.types import (
+    BillableUsage,
+    Document,
+    Evidence,
+    JsonObject,
+    TimeValue,
+)
 from sandbox_provider_pricing.usage import (
     default_billable,
     parse_datetime,
@@ -22,6 +28,7 @@ from sandbox_provider_pricing.usage import (
     record_reason,
     spec_cost,
     unavailable,
+    utc_text,
 )
 
 SOURCES = ("E2B lifecycle webhook", "E2B lifecycle API")
@@ -47,6 +54,7 @@ def billable(
     # is removed after the switch.
     spec = spec_cost(evidence, billing, as_of=as_of)
     if spec is not None:
+        _state_run(evidence, spec)
         return spec
     given = evidence
     evidence = _core_events(evidence)
@@ -60,6 +68,41 @@ def billable(
         return unavailable(result, reason)
     _apply_execution_sizes(result, times, executions)
     return result
+
+
+def _state_run(evidence: Evidence, result: BillableUsage) -> None:
+    """State the run that priced E2B quantities cover, so that its seconds can be shown.
+
+    E2B's in-process provider gives each cost line the period of the run it meters. One run is
+    stated as the sandbox's running interval, from its own start. Waiting usage, and the
+    several runs of a paused sandbox, keep no billed seconds.
+    """
+    found = read_core_report(evidence, "cost")
+    if found is None or "metered" not in result["low"]:
+        return
+    periods = {(row.get("interval_start"), row.get("interval_end")) for row in found[0]["readings"]}
+    if len(periods) != 1:
+        return
+    start, end = (parse_datetime(value) for value in periods.pop())
+    if start is None or end is None:
+        return
+    began = TimeValue(start, "provider", "The start of the run in E2B's cost report.")
+    result["sandbox_start"] = began
+    for usage in (result["low"], result["high"]):
+        usage["started"] = usage["started"] | {
+            "at": utc_text(start),
+            "source": began.source,
+            "how": began.how,
+        }
+        # Metered usage holds one running interval without seconds; this run supplies them.
+        usage["intervals"] = [
+            usage["intervals"][0]
+            | {
+                "seconds": (end - start).total_seconds(),
+                "source": "provider",
+                "how": "The period of the run in E2B's cost report.",
+            }
+        ]
 
 
 def _lifecycle_times(

@@ -8916,12 +8916,14 @@
           ]
         },
         "per_sandbox_data": {
-          "answer": "No cost. Killed and paused events, from the events API or webhooks, carry the allocated vCPUs, memory and runtime. The console's usage tab shows totals only. The first killed event arrived within 15 s. Running time comes from event timestamps, not execution_time, which can under-report after a snapshot.",
+          "answer": "No cost. Killed and paused events, from the events API or webhooks, carry the allocated vCPUs, memory and runtime. The console's usage tab shows totals only. The first killed event arrived within 15 s. A cost report is priced from execution_time and raw events from their timestamps; the two agreed to within 1 ms on one sandbox.",
           "sources": [
             "https://docs.e2b.dev/sandbox/lifecycle-events-api",
             "https://docs.e2b.dev/sandbox/lifecycle-events-webhooks",
             "https://docs.e2b.dev/faq/calculate-sandbox-price",
-            "providers/e2b/evidence/2026-10-11-billing-boundary.md#event-latency"
+            "https://docs.e2b.dev/changelog",
+            "providers/e2b/evidence/2026-10-11-billing-boundary.md#event-latency",
+            "providers/e2b/evidence/2026-11-30-execution-time-against-events.md#verdict"
           ]
         },
         "rounding": {
@@ -8963,7 +8965,9 @@
             "https://docs.e2b.dev/sandbox/lifecycle-events-api",
             "https://docs.e2b.dev/sandbox/lifecycle-events-webhooks",
             "https://docs.e2b.dev/faq/calculate-sandbox-price",
-            "providers/e2b/evidence/2026-10-11-billing-boundary.md#event-latency"
+            "https://docs.e2b.dev/changelog",
+            "providers/e2b/evidence/2026-10-11-billing-boundary.md#event-latency",
+            "providers/e2b/evidence/2026-11-30-execution-time-against-events.md#verdict"
           ],
           "rounding": [
             "https://e2b.dev/pricing",

@@ -66,7 +66,10 @@ Missing or partial records leave the cost `unknown`.
 Some records disappear, so persist them as soon as you read them.
 
 - E2B: keep every lifecycle event and its execution allocation. The API keeps events for 7 days by
-  default. Running segments are measured between event timestamps, not from `execution_time`.
+  default. From raw events, running segments are measured between event timestamps. A cost report
+  that states quantities is priced from them instead; BoxRouter's adapter takes them from
+  `execution_time`, which [agreed with the timestamps to within 1 ms](../providers/e2b/evidence/2026-11-30-execution-time-against-events.md#verdict)
+  on one sandbox.
 - Vercel: keep every session and snapshot, with each snapshot's `related_id` pointing at its
   source session. Keep them before deletion or name reuse makes them impossible to attribute.
   Snapshot sizes stay exact integers, including values too large for a JavaScript number.
