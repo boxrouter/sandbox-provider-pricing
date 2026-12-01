@@ -551,9 +551,9 @@ def test_a_billing_record_may_say_prices_discovery() -> None:
 
 
 def _with_other_system_class(document: dict[str, Any]) -> dict[str, Any]:
-    """`document` with a first class for an operating system other than Linux, priced lower."""
+    """`document` with a first class for a system other than Linux, priced lower."""
     other = copy.deepcopy(document["classes"][0])
-    other.update(id="mac", os="macos")
+    other.update(id="mac", system="macos")
     other["prices"] = [
         {**item, "price_usd": "0.0000001"} for item in other["prices"] if "price_usd" in item
     ]

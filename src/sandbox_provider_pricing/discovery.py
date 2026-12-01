@@ -105,8 +105,8 @@ def canonical_json(value: object) -> str:
 
 def _runs_linux(entry: object) -> bool:
     """Whether a discovery class runs Linux, the one system SPS 1.x defines: a class that names
-    another in `os` is left out, as the SPS rule `provider-api/other-systems-left-out` says."""
-    return not isinstance(entry, dict) or entry.get("os", "linux") == "linux"
+    another in `system` is left out, as the SPS rule `provider-api/other-systems-left-out` says."""
+    return not isinstance(entry, dict) or entry.get("system", "linux") == "linux"
 
 
 def price_block(discovery: JsonObject) -> list[JsonObject]:

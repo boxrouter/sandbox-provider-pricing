@@ -4,6 +4,12 @@ All notable changes to this package are listed here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and [RELEASE.md](RELEASE.md) says how
 releases are made.
 
+## 0.19.11 — 2026-12-01
+
+- `spp from-discovery` reads the class field `system` (renamed from `os` in the
+  sandbox-provider-spec), so a class that names a system this version does not define is left
+  out of the price block, and a discovery whose classes all name another system is refused.
+
 ## 0.19.10 — 2026-11-30
 
 - E2B: the billing record and docs say which figure each input is priced from (`execution_time` for a cost
