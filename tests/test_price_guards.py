@@ -89,7 +89,15 @@ def test_released_price_files_are_unchanged() -> None:
 
 def test_every_release_lists_its_price_files() -> None:
     tags = subprocess.run(
-        ["git", "tag", "--list", "v*", "--sort=-v:refname"],
+        [
+            "git",
+            "tag",
+            "--list",
+            "sandbox-provider-pricing-v*",
+            "--merged",
+            "HEAD",
+            "--sort=-v:refname",
+        ],
         cwd=ROOT,
         capture_output=True,
         text=True,
