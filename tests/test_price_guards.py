@@ -2,6 +2,8 @@
 # SPDX-License-Identifier: Apache-2.0
 """Guards a pull request would otherwise need: released prices stay put, new versions chain on."""
 
+import os
+import re
 import subprocess
 from copy import deepcopy
 from importlib import util
@@ -74,6 +76,57 @@ def _documents() -> dict[Path, dict[str, Any]]:
     }
 
 
+def _gh_output(*args: str) -> str:
+    env = os.environ.copy()
+    if env.get("BOXROUTER_APP_TOKEN"):
+        env["GH_TOKEN"] = env["BOXROUTER_APP_TOKEN"]
+    result = subprocess.run(
+        ["gh", *args],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+        env=env,
+    )
+    assert result.returncode == 0, f"gh {' '.join(args)} failed: {result.stderr.strip()}"
+    return result.stdout
+
+
+def _latest_price_release_tree() -> tuple[str, list[str]]:
+    tags = [
+        tag
+        for tag in _gh_output(
+            "release",
+            "list",
+            "--repo",
+            "boxrouter/cloud",
+            "--limit",
+            "1000",
+            "--json",
+            "tagName",
+            "--jq",
+            ".[].tagName",
+        ).splitlines()
+        if re.fullmatch(r"sandbox-provider-pricing-v\d+\.\d+\.\d+", tag)
+    ]
+    if not tags:
+        return "", []
+    tag = max(
+        tags,
+        key=lambda name: tuple(
+            int(part) for part in name.removeprefix("sandbox-provider-pricing-v").split(".")
+        ),
+    )
+    commit = _gh_output("api", f"repos/boxrouter/cloud/commits/{tag}", "--jq", ".sha").strip()
+    tree = _gh_output(
+        "api",
+        f"repos/boxrouter/cloud/git/trees/{commit}?recursive=1",
+        "--jq",
+        ".tree[].path",
+    ).splitlines()
+    return tag, tree
+
+
 def test_released_price_files_are_unchanged() -> None:
     problems = []
     for path, sha in RELEASED.items():
@@ -88,30 +141,40 @@ def test_released_price_files_are_unchanged() -> None:
 
 
 def test_every_release_lists_its_price_files() -> None:
-    tags = subprocess.run(
-        [
-            "git",
-            "tag",
-            "--list",
-            "sandbox-provider-pricing-v*",
-            "--merged",
-            "HEAD",
-            "--sort=-v:refname",
-        ],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        check=False,
-    ).stdout.split()
-    if not tags:
-        pytest.skip("no release tags in this checkout")
-    shipped = subprocess.run(
-        ["git", "ls-tree", "-r", "--name-only", tags[0], "--", "providers", "src"],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        check=False,
-    ).stdout.split()
+    if os.environ.get("GITHUB_REPOSITORY") == "boxrouter/boxrouter":
+        if not os.environ.get("BOXROUTER_APP_TOKEN"):
+            pytest.skip("Cloud source release history is checked by the dedicated release job")
+        tag, shipped = _latest_price_release_tree()
+    else:
+        tags = subprocess.run(
+            [
+                "git",
+                "tag",
+                "--list",
+                "sandbox-provider-pricing-v*",
+                "--merged",
+                "HEAD",
+                "--sort=-v:refname",
+            ],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=False,
+        ).stdout.split()
+        tag = tags[0] if tags else ""
+        shipped = (
+            subprocess.run(
+                ["git", "ls-tree", "-r", "--name-only", tag, "--", "providers", "src"],
+                cwd=ROOT,
+                capture_output=True,
+                text=True,
+                check=False,
+            ).stdout.split()
+            if tag
+            else []
+        )
+    if not tag:
+        pytest.skip("no release tags in this checkout or Cloud source repository")
     # Releases before the provider packages moved name their price files under `providers/`.
     shipped = [
         path if path.startswith("src/") else f"src/sandbox_provider_pricing/{path}"
@@ -123,9 +186,36 @@ def test_every_release_lists_its_price_files() -> None:
         if "/prices/" in path and path.endswith(".yaml") and path not in RELEASED
     ]
     assert not missing, (
-        f"{tags[0]} shipped price files that tests/released-digests.txt does not list. "
+        f"{tag} shipped price files that tests/released-digests.txt does not list. "
         f"Run `make release-digests` and commit it:\n" + "\n".join(missing)
     )
+
+
+def test_view_release_lookup_uses_cloud_source_and_the_app_token(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("GITHUB_REPOSITORY", "boxrouter/boxrouter")
+    monkeypatch.setenv("BOXROUTER_APP_TOKEN", "app-token")
+    calls: list[tuple[list[str], dict[str, Any]]] = []
+
+    def fake_run(argv: list[str], **kwargs: Any) -> subprocess.CompletedProcess[str]:
+        calls.append((argv, kwargs))
+        output = {
+            0: "sandbox-provider-pricing-v0.19.9\nsandbox-provider-pricing-v0.19.11\n",
+            1: "a" * 40 + "\n",
+            2: "providers/p/prices.yaml\nsrc/sandbox_provider_pricing/providers/p/prices/a.yaml\n",
+        }[len(calls) - 1]
+        return subprocess.CompletedProcess(argv, 0, output, "")
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    tag, files = _latest_price_release_tree()
+    assert tag == "sandbox-provider-pricing-v0.19.11"
+    assert files == [
+        "providers/p/prices.yaml",
+        "src/sandbox_provider_pricing/providers/p/prices/a.yaml",
+    ]
+    assert calls[0][0][1:4] == ["release", "list", "--repo"]
+    assert all(call[1]["env"]["GH_TOKEN"] == "app-token" for call in calls)
 
 
 def test_price_versions_are_named_after_their_files() -> None:
